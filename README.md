@@ -50,222 +50,128 @@ Key source and optical parameters are also exposed as top-level constants in `ma
 
 ## Math behind resolution and statistics
 
-All formulas below correspond directly to the values written into `spectrometer_stats/spectrometer_results.txt`.
+This version uses an optical-fiber source model, so there is no slit-limited term in the reported resolution.
 
-### 1) Throughput and brightness
+### 1) Throughput
 
-For each scanned wavelength sample `i`:
-
-- `incident_power_i`: total source power emitted for that wavelength in the scan.
-- `detected_power_i`: summed intensity of detector hits for that wavelength.
-
-Totals:
+For scan sample index $i$:
 
 $$
-P_{\text{in}} = \sum_i \text{incident\_power}_i,
+P_{\mathrm{in}} = \sum_i \text{incident\_power}_i,
 \qquad
-P_{\text{det}} = \sum_i \text{detected\_power}_i
-$$
-
-Throughput:
-
-$$
-\eta = \frac{P_{\text{det}}}{P_{\text{in}}},
+P_{\mathrm{det}} = \sum_i \text{detected\_power}_i,
 \qquad
-	ext{throughput\_percent} = 100\,\eta
+\eta = \frac{P_{\mathrm{det}}}{P_{\mathrm{in}}}
 $$
 
-### 2) Dispersion from traced chief-ray positions
-
-For each wavelength, the strongest detector hit gives `chief_u_mm`.
-
-Between neighboring wavelength samples:
+and
 
 $$
-\left(\frac{\mathrm{d}u}{\mathrm{d}\lambda}\right)_k \approx \frac{u_{k+1}-u_k}{\lambda_{k+1}-\lambda_k}
+	ext{throughput\_percent} = 100\eta.
 $$
 
-The report uses medians:
+### 2) Dispersion
 
-- `dispersion_mm_per_nm = median(|du/d\lambda|)`
-- `dispersion_nm_per_mm = median(|d\lambda/du|)`
-
-### 3) Pixel-limited spectral width
-
-With detector pixel spatial size `p_mm = RESOLUTION_SPATIAL_MM` and local inverse dispersion
-`(d\lambda/du)_k`:
+Using traced chief-ray detector positions:
 
 $$
-\Delta\lambda_{\text{pixel},k} = \left|\frac{d\lambda}{du}\right|_k p_{\text{mm}}
+\left(\frac{\mathrm{d}u}{\mathrm{d}\lambda}\right)_k
+\approx
+\frac{u_{k+1}-u_k}{\lambda_{k+1}-\lambda_k}.
 $$
 
-Reported value:
+The report stores median linear dispersion in mm/nm and its inverse in nm/mm.
+
+### 3) Pixel-limited resolution
+
+Per your requested definition:
 
 $$
-\Delta\lambda_{\text{pixel}} = \operatorname{median}_k\left(\Delta\lambda_{\text{pixel},k}\right)
+\Delta\lambda_{\mathrm{pixel}}
+=
+\frac{w_{\mathrm{pixel}}}{\operatorname{median}(\mathrm{d}u/\mathrm{d}\lambda)}
 $$
 
-### 4) Geometric slit-limited width (anamorphic)
+where $w_{\mathrm{pixel}}$ is detector pixel width in mm.
 
-For each wavelength, the model computes grating output angle `\beta` from the grating equation term:
+### 4) Grating- and detector-based resolution terms
 
-$$
-\sin\beta = m\,\frac{\lambda}{d} - \sin\alpha
-$$
-
-Anamorphic magnification term:
+Grating-limited term:
 
 $$
-M_{\text{ana}}(\lambda) = \frac{f_{\text{cam}}}{f_{\text{coll}}}\,\frac{\cos\alpha}{\cos\beta}
-$$
-
-Effective slit image blur at detector:
-
-$$
-w_{\text{slit,img}}(\lambda) = \text{SLIT\_IMAGE\_MAGNIFICATION}\cdot M_{\text{ana}}(\lambda)\cdot w_{\text{slit}}
-$$
-
-Converted to spectral width:
-
-$$
-\Delta\lambda_{\text{slit},k} = \left|\frac{d\lambda}{du}\right|_k\,w_{\text{slit,img}}(\lambda_k)
-$$
-
-Reported:
-
-$$
-\Delta\lambda_{\text{slit}} = \operatorname{median}_k\left(\Delta\lambda_{\text{slit},k}\right)
-$$
-
-### 5) Detector-observed width from traced spot size
-
-For each wavelength, detector hits form an intensity-weighted spatial distribution.
-
-Weighted mean and variance of detector position `u`:
-
-$$
-\bar{u} = \frac{\sum_j I_j u_j}{\sum_j I_j},
+\Delta\lambda_{\mathrm{grating},k} = \frac{\lambda_k}{|m|N},
 \qquad
-\sigma_u^2 = \frac{\sum_j I_j (u_j-\bar{u})^2}{\sum_j I_j}
+N = W_{\mathrm{illum}}\,g.
 $$
 
-FWHM spot size:
+Detector-observed term uses traced spot width at each wavelength and local inverse dispersion.
+
+Combined term is in quadrature:
 
 $$
-	ext{spot\_fwhm\_mm} = 2.355\,\sigma_u
+\Delta\lambda_{\mathrm{combined},k}
+=
+\sqrt{\Delta\lambda_{\mathrm{detector},k}^2 + \Delta\lambda_{\mathrm{grating},k}^2}.
 $$
 
-Detector effective spatial blur at each wavelength uses the larger of pixel size and measured spot:
+### 5) Incident lengths on optics
+
+The report also includes incident footprint lengths for M1, grating, M2, and detector.
+
+Using your notation and geometry:
 
 $$
-w_{\text{det,eff},k} = \max\left(p_{\text{mm}},\,\text{spot\_fwhm\_mm}(\lambda_k)\right)
+w_c = 2f_c\cos(\theta_c)\tan(\theta_d)
 $$
 
-Then:
-
 $$
-\Delta\lambda_{\text{det},k} = \left|\frac{d\lambda}{du}\right|_k\,w_{\text{det,eff},k}
+w_g = w_c\cos(\theta_c)
 $$
 
-Reported:
-
 $$
-\Delta\lambda_{\text{detector}} = \operatorname{median}_k\left(\Delta\lambda_{\text{det},k}\right)
+\beta = \sin^{-1}\!\left(\frac{m\lambda}{a} - \sin(\alpha)\right)
 $$
 
-This is the key term that captures defocus effects seen by the detector.
-
-### 6) Grating-aperture diffraction limit
-
-Illuminated grooves:
-
 $$
-N = W_{\text{illum}}\cdot g
+w_f = w_g\frac{\cos\beta}{\cos\alpha}
 $$
 
-where:
-- `W_illum = GRATING_ILLUMINATED_WIDTH_MM`
-- `g = GRATING_GROOVES_PER_MM`
-
-Per wavelength diffraction-limited width:
-
 $$
-\Delta\lambda_{\text{grating},k} = \frac{\lambda_k}{|m|N}
+w_p = \frac{2\lambda f_f}{w_f}\cos^2(\theta_f)
 $$
 
-Reported:
+Interpretation:
+- $w_c$: incident footprint estimate at the collimating mirror.
+- $w_g$: footprint at the grating.
+- $w_f$: footprint at the focusing mirror.
+- $w_p$: diffraction-limited width estimate from your model.
+
+In the code/report, incident lengths are reported in mm and clipped by each optic aperture where applicable.
+
+### 6) Constants from your example
 
 $$
-\Delta\lambda_{\text{grating}} = \operatorname{median}_k\left(\Delta\lambda_{\text{grating},k}\right)
+f_f = 75\times10^{-3},
+\qquad
+	heta_f = 0.174533,
+\qquad
+\alpha = 0.15708
 $$
 
-### 7) Combined reported spectral resolution
-
-The current combined model uses detector-observed blur and grating limit in quadrature:
-
 $$
-\Delta\lambda_{\text{combined},k} = \sqrt{\Delta\lambda_{\text{det},k}^2 + \Delta\lambda_{\text{grating},k}^2}
+m=1,
+\qquad
+a = \frac{1}{300}\times10^{-3}
 $$
 
-Reported summary values:
-
 $$
-\Delta\lambda_{\text{combined}} = \operatorname{median}_k(\Delta\lambda_{\text{combined},k})
-$$
-
-and also min/max across wavelength scan.
-
-### 8) Resolving powers
-
-At central wavelength `\lambda_c`:
-
-$$
-R_x = \frac{\lambda_c}{\Delta\lambda_x}
-$$
-
-for `x \in {pixel, slit, detector, grating, combined}`.
-
-### 9) Convolution sigma
-
-An equivalent Gaussian sigma from combined FWHM:
-
-$$
-\sigma_{\lambda} = \frac{\Delta\lambda_{\text{combined}}}{2.355}
-$$
-
-### 10) Wavefront curvature radius
-
-From probe samples `(u,\theta)`:
-
-$$
-R \approx \left|\frac{\Delta u}{\Delta\theta_{\text{rad}}}\right|
-$$
-
-The report uses the median of pairwise local estimates.
-
-### 11) Focus fit and detector adjustment stats
-
-For each wavelength, a focus point is estimated by least-squares intersection of traced probe rays.
-
-From those focus points:
-
-- `wavefront_focus_plane_offset_mm`: signed focus offset along detector normal.
-- Fit line vs detector-side probe coordinate:
-
-$$
-y = s x + b
-$$
-
-Reported:
-- `focus_fit_slope_mm_per_mm = s`
-- `focus_fit_intercept_mm = b`
-
-Recommended detector corrections:
-- Forward/back shift from mean signed offset magnitude.
-- Rotation correction from small-angle flattening:
-
-$$
-\Delta\theta \approx -\arctan(s)
+f_c = 50\times10^{-3},
+\qquad
+	heta_c = 0.0872665,
+\qquad
+\lambda = 500\times10^{-9},
+\qquad
+	heta_d = 0.122173.
 $$
 
 ## Notes and limits

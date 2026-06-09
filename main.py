@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import csv
 from dataclasses import dataclass, field
-from math import atan2, ceil, cos, degrees, exp, floor, radians, sin, sqrt, tan
+from math import asin, atan2, ceil, cos, degrees, exp, floor, radians, sin, sqrt, tan
 from pathlib import Path
 from statistics import median
 from typing import Dict, Iterable, List, Optional, Protocol, Sequence, Tuple
@@ -43,8 +43,8 @@ GRATING_EFFICIENCY_CSV = CSV_DIR / "grating_efficiency.csv"
 # Runtime flags
 USE_PREVIOUS_SPECTRAL_TESTING = True
 GENERATE_CALIBRATION = False
-GENERATE_RAYTRACE_IMAGES = False
-SPECTRAL_TEST_ENABLED = True
+GENERATE_RAYTRACE_IMAGES = True
+SPECTRAL_TEST_ENABLED = False
 CONFIGURATION_STATS_ENABLED = False
 
 # Spectral testing inputs
@@ -52,26 +52,26 @@ PREVIOUS_SPECTRAL_CALIBRATION_CSV = CSV_DIR / "detector_calibration.csv"
 NEW_SOURCE_SPECTRUM_CSV = SOURCE_SPECTRUM_CSV
 
 # Optical geometry and source setup
-X_S_MM = -20.0
-THETA_DIVERGENCE_DEG = 4.0
+X_S_MM = -30
+THETA_DIVERGENCE_DEG = 2*7#12.71
 
-L_SC_MM = 49.810
-THETA_C_DEG = 5.0
+L_SC_MM = 49.4
+THETA_C_DEG = 7#8.59
 
-L_CG_MM = 49.0
-ALPHA_DEG = 10
+L_CG_MM = 49.0-3
+ALPHA_DEG =  -9
 
-L_GF_MM = 35.0+0.01
-THETA_GF_DEG = 32.0
-THETA_F_DEG = -17.5
+L_GF_MM = 50#25
+THETA_GF_DEG = -22#-35#32.0
+THETA_F_DEG = 15#-20#-17.5
 
-L_FD_MM = 46.875+5.40-0.418408-0.797548+1.606745+0.045205-5.047309556-0.004466
-THETA_D_DEG = 0.248-0.59-1.551573-0.739863+0.076627-0.079630+0.002023
+L_FD_MM = -0.004064531-0.442206834-0.003629830-1.440793729-0.000000021-0.000356032-1.090646120+1.010280915+40+34.881788595-0.737981071+0.526198291-1.514239021+0.039991632-0.000238014+1.440529489+0.003745633
+THETA_D_DEG = -0.008926662+0.412673245+0.000196658-0.00844144+0.355654343-0.000537599+0.028220701+0.748188746+3.373555562-0.148041604-4.291625497+0.023501096-0.000551182-0.366088131+0.01113594
 
 # Component dimensions and properties
-SOURCE_RAY_COUNT = 200
+SOURCE_RAY_COUNT = 3
 # For multispectral emitters, each wavelength uses a full angular fan.
-SOURCE_ANGULAR_SAMPLES_PER_WAVELENGTH = 11
+SOURCE_ANGULAR_SAMPLES_PER_WAVELENGTH = 20
 SOURCE_POWER = 1.0
 SOURCE_ROTATION_DEG = 0.0
 
@@ -82,45 +82,47 @@ M1_REFLECTIVITY = 1.0
 
 M2_DIAMETER_MM = 25.4
 M2_THICKNESS_MM = 6.5
-M2_FOCAL_LENGTH_MM = 50.0
+M2_FOCAL_LENGTH_MM = 75.0
 M2_REFLECTIVITY = 1.0
 
 GRATING_WIDTH_MM = 12.7
 GRATING_THICKNESS_MM = 6.0
 GRATING_GROOVES_PER_MM = 600.0
-GRATING_ORDERS = (-1,0)
+GRATING_ORDERS = (1,1)
 GRATING_EFFICIENCY = {-1: 0.9, 0: 0.05, 1: 0.05}
 # Holographic grating leakage fractions from the non--1 residual efficiency.
 HOLO_ZERO_ORDER_REMAINING_SHARE = 0.25
 HOLO_PLUS1_ORDER_REMAINING_SHARE = 0.06
 HOLO_HIGHER_ORDER_REMAINING_SHARE = 0.04
 
-DETECTOR_BASE_WIDTH_MM = 29.1+0.2
-DETECTOR_WIDTH_SCALE = 1.1
-DETECTOR_ACTIVE_U_MIN_MM = -16.6-0.1
+DETECTOR_BASE_WIDTH_MM = 25.6#29.1
+DETECTOR_WIDTH_SCALE = 1
+DETECTOR_ACTIVE_U_MIN_MM = -16.6+4
 DETECTOR_ACTIVE_U_MAX_MM = DETECTOR_ACTIVE_U_MIN_MM+DETECTOR_BASE_WIDTH_MM
 DETECTOR_RULER_ZERO_AT_MAX_END = True
 
 SLIT_WIDTH_UM = 20.0
 SLIT_HEIGHT_MM = 3.0
 
-SENSITIVITY_WL_MIN_NM = 400.0
-SENSITIVITY_WL_MAX_NM = 1000.0
+SENSITIVITY_WL_MIN_NM = 200.0
+SENSITIVITY_WL_MAX_NM = 500.0
 SENSITIVITY_WL_STEP_NM = 1.0
 WAVEFRONT_PROBE_OFFSET_MM = 5.0
+# Use a wide analysis plane so focal estimation is not clipped by detector active width.
+WAVEFRONT_PROBE_WIDTH_MM = 120.0
 # Temporary debug overlay: fitted focal points on raytrace output.
-PLOT_FOCAL_POINTS_ON_RAYTRACE = False
+PLOT_FOCAL_POINTS_ON_RAYTRACE = True
 FOCAL_POINT_OVERLAY_WL_STEP_NM = 20.0
 
 # Raytrace image synthetic spectrum setup
 RAYTRACE_SYNTHETIC_WL_MIN_NM = 200.0
-RAYTRACE_SYNTHETIC_WL_MAX_NM = 1000.0
+RAYTRACE_SYNTHETIC_WL_MAX_NM = 500.0
 RAYTRACE_SYNTHETIC_WL_COUNT = SOURCE_RAY_COUNT
 RAYTRACE_SYNTHETIC_ANGULAR_COUNT = SOURCE_ANGULAR_SAMPLES_PER_WAVELENGTH
 
 # Plot/canvas defaults
-SCENE_VIEW_CENTER = (5.0, 5.0)
-SCENE_VIEW_SIZE = (70.0, 70.0)
+SCENE_VIEW_CENTER = (0.0, 10.0)
+SCENE_VIEW_SIZE = (80.0, 100.0)
 SCENE_CANVAS_SIZE = (1000, 1000)
 RAYTRACE_BACKGROUND_COLOR = "#d1d5db"
 OVERLAP_MIX_BIN_MM = 0.22
@@ -129,7 +131,7 @@ OVERLAP_MIX_MIN_WL_SPAN_NM = 120.0
 
 # Performance analysis assumptions
 # User-provided detector pixel width in microns.
-DETECTOR_PIXEL_WIDTH_UM = 8.0
+DETECTOR_PIXEL_WIDTH_UM = 25.0  # was 8.0
 RESOLUTION_SPATIAL_MM = DETECTOR_PIXEL_WIDTH_UM * 1e-3
 # Slit-image magnification from entrance slit to detector plane (camera arm imaging term).
 SLIT_IMAGE_MAGNIFICATION = 1.0
@@ -161,6 +163,13 @@ WAVELENGTH_VS_POSITION_OUTPUT_FILENAME = "wavelength_vs_detector_position.png"
 SENSITIVITY_OUTPUT_FILENAME = "sensitivity_vs_wavelength.png"
 RESULTS_REPORT_FILENAME = "spectrometer_results.txt"
 WAVEFRONT_GEOMETRY_OUTPUT_FILENAME = "wavefront_geometry.png"
+WAVEFRONT_FOCAL_SPOT_OUTPUT_FILENAME = "wavefront_focal_spot_vs_wavelength.png"
+DETECTOR_HISTOGRAM_OUTPUT_FILENAME = "detector_position_histogram.png"
+
+# Detector histogram settings used for spot-shape/FWHM analysis.
+DETECTOR_HIST_BIN_WIDTH_UM = DETECTOR_PIXEL_WIDTH_UM
+# Peak classification rule: hits within this spacing belong to the same peak cluster.
+DETECTOR_PEAK_CLUSTER_WIDTH_MM = 1.0
 
 
 def v_add(a: Tuple[float, float], b: Tuple[float, float]) -> Tuple[float, float]:
@@ -371,13 +380,28 @@ class MultiSpectralSource:
 	power: float = 1.0
 	spectrum_x_key: str = "wavelength_nm"
 	spectrum_y_key: str = "intensity"
+	min_wavelength_nm: Optional[float] = None
+	max_wavelength_nm: Optional[float] = None
 
 	def emit(self) -> List[Ray]:
 		curve = SpectrumCurve.from_csv(self.spectrum_csv, self.spectrum_x_key, self.spectrum_y_key)
 		if self.ray_count <= 0:
 			return []
 
-		wavelengths = curve.sample_wavelengths(self.ray_count)
+		wl_min = curve.points[0][0]
+		wl_max = curve.points[-1][0]
+		if self.min_wavelength_nm is not None:
+			wl_min = float(self.min_wavelength_nm)
+		if self.max_wavelength_nm is not None:
+			wl_max = float(self.max_wavelength_nm)
+		if wl_max < wl_min:
+			return []
+
+		if self.ray_count == 1:
+			wavelengths = [0.5 * (wl_min + wl_max)]
+		else:
+			w_step = (wl_max - wl_min) / (self.ray_count - 1)
+			wavelengths = [wl_min + i * w_step for i in range(self.ray_count)]
 		weights = [max(0.0, curve.value(wl)) for wl in wavelengths]
 		total_weight = sum(weights)
 		if total_weight <= EPS:
@@ -778,6 +802,7 @@ class LinearDetector(LinearElement):
 @dataclass
 class WavefrontProbe(LinearElement):
 	hits: List[Dict[str, float]] = field(default_factory=list)
+	transparent: bool = True
 
 	def interact(self, ray: Ray, hit: Hit) -> List[Ray]:
 		u = v_dot(v_sub(hit.point, self.position), hit.tangent)
@@ -790,8 +815,13 @@ class WavefrontProbe(LinearElement):
 				"intensity": ray.intensity,
 				"dir_x": v_norm(ray.direction)[0],
 				"dir_y": v_norm(ray.direction)[1],
+				"prev_component_id": ray.last_component_id,
 			}
 		)
+		# Keep propagating so this acts like a transparent analysis plane.
+		if not self.transparent:
+			return []
+
 		# Keep propagating so this acts like a transparent analysis plane.
 		next_ray = Ray(
 			origin=v_add(hit.point, v_scale(v_norm(ray.direction), EPS * 10.0)),
@@ -1100,11 +1130,36 @@ def draw_detector_ruler(ax: plt.Axes, detector: LinearDetector) -> None:
 	tail = v_add(detector.position, v_add(v_scale(t, u_min), v_scale(n, base_offset)))
 	head = v_add(detector.position, v_add(v_scale(t, u_max), v_scale(n, base_offset)))
 	ax.plot([tail[0], head[0]], [tail[1], head[1]], color="#334155", linewidth=0.7, alpha=0.65, zorder=7)
+	# Explicitly mark ruler zero at the configured detector end.
+	zero_u = u_max if DETECTOR_RULER_ZERO_AT_MAX_END else u_min
+	zero_point = v_add(detector.position, v_add(v_scale(t, zero_u), v_scale(n, base_offset)))
+	zero_tip = v_add(zero_point, v_scale(n, major_len + 0.25))
+	ax.plot(
+		[zero_point[0], zero_tip[0]],
+		[zero_point[1], zero_tip[1]],
+		color="#991b1b",
+		linewidth=1.2,
+		zorder=9,
+	)
+	ax.scatter([zero_tip[0]], [zero_tip[1]], s=14, color="#b91c1c", zorder=10)
+	zero_label = v_add(zero_tip, v_scale(n, 0.45))
+	ax.text(
+		zero_label[0],
+		zero_label[1],
+		"0",
+		fontsize=7.2,
+		color="#991b1b",
+		ha="center",
+		va="center",
+		rotation=degrees(atan2(t[1], t[0])),
+		rotation_mode="anchor",
+		zorder=10,
+	)
 	label_anchor = v_add(detector.position, v_scale(n, base_offset + label_offset + 0.55))
 	ax.text(
 		label_anchor[0],
 		label_anchor[1],
-		"Detector ruler (mm, 0 at end)",
+		"Detector ruler (mm)",
 		fontsize=6.8,
 		color="#334155",
 		ha="center",
@@ -1268,7 +1323,9 @@ def draw_scene_matplotlib(
 		if m2 is not None and d1 is not None:
 			mid = ((m2.position[0] + d1.position[0]) * 0.5, (m2.position[1] + d1.position[1]) * 0.5)
 			label_at(mid, f"L_fd={layout['l_fd']:.3f} mm", dy=2.2, color="#374151")
-			label_at(d1.position, f"theta_d={layout['theta_d']:.3f} deg", dx=2.0, dy=-2.2, color="#111827")
+			# Place detector text on the opposite side of the detector to avoid overlap.
+			d_text = v_sub(d1.position, v_scale(d1.normal(), 3.0))
+			ax.text(d_text[0], d_text[1], f"theta_d={layout['theta_d']:.3f} deg", fontsize=9, color="#111827", zorder=7)
 		ax.text(0.02, 0.98, "Annotated Spectrometer Configuration", transform=ax.transAxes, ha="left", va="top", fontsize=12, color="#111827")
 		ax.text(
 			0.02,
@@ -1372,7 +1429,7 @@ def plot_configuration_diagram(
 	draw_normal(m1.position, m1.axis(), r"$n_{M1}$", dx=0.6, dy=1.2)
 	draw_normal(g1.position, g1.normal(), r"$n_{G1}$", dx=0.4, dy=-1.0)
 	draw_normal(m2.position, m2.axis(), r"$n_{M2}$", dx=0.6, dy=0.2)
-	draw_normal(d1.position, d1.normal(), r"$n_{D}$", dx=0.35, dy=1.2)
+	draw_normal(d1.position, d1.normal(), r"$n_{D}$", dx=-3.2, dy=-0.8)
 
 	def draw_angle(
 		center: Tuple[float, float],
@@ -1400,7 +1457,35 @@ def plot_configuration_diagram(
 	draw_angle(m1.position, m1.axis(), v_sc, 4.1, rf"$\theta_c={layout['theta_c']:.3f}^\circ$", text_offset=(1.0, 0.7))
 	draw_angle(g1.position, g1.normal(), v_cg, 3.5, rf"$\alpha={layout['alpha_deg']:.3f}^\circ$", text_offset=(-1.5, 2.5))
 	draw_angle(m2.position, m2.axis(), v_gf, 4.0, rf"$\theta_f={layout['theta_f']:.3f}^\circ$", text_offset=(0.3, 0.4))
-	draw_angle(d1.position, d1.normal(), v_fd, 3.4, rf"$\theta_d={layout['theta_d']:.3f}^\circ$", text_offset=(0.2, 0.8))
+	draw_angle(d1.position, d1.normal(), v_fd, 3.4, rf"$\theta_d={layout['theta_d']:.3f}^\circ$", text_offset=(-2.0, -0.6))
+
+	# Highlight the actual exposed detector span from strongest wavelength-hit positions.
+	exposed_rows = strongest_position_per_wavelength(d1)
+	if len(exposed_rows) >= 2:
+		u_vals = [r[1] for r in exposed_rows]
+		u_a = min(u_vals)
+		u_b = max(u_vals)
+		span_mm = u_b - u_a
+		td = d1.tangent()
+		p_a = v_add(d1.position, v_scale(td, u_a))
+		p_b = v_add(d1.position, v_scale(td, u_b))
+		ax.plot([p_a[0], p_b[0]], [p_a[1], p_b[1]], color="#be123c", linewidth=3.0, alpha=0.9, zorder=9)
+		mid = (0.5 * (p_a[0] + p_b[0]), 0.5 * (p_a[1] + p_b[1]))
+		n_off = v_scale(d1.normal(), -1.6)
+		lp = v_add(mid, n_off)
+		ax.text(
+			lp[0],
+			lp[1],
+			f"exposed span = {span_mm:.3f} mm",
+			fontsize=8.0,
+			color="#9f1239",
+			ha="center",
+			va="center",
+			rotation=degrees(atan2(td[1], td[0])),
+			rotation_mode="anchor",
+			bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#f9a8d4", alpha=0.9),
+			zorder=10,
+		)
 
 	fig.tight_layout()
 	fig.savefig(filepath, bbox_inches="tight")
@@ -1774,7 +1859,7 @@ def write_configuration_svg(
 	if m2 is not None and d1 is not None:
 		draw_distance(m2.position, d1.position, f"L_fd={layout['l_fd']:.3f} mm")
 		dx, dy = p2c(d1.position)
-		lines.append(f'<text x="{dx + 8:.2f}" y="{dy - 6:.2f}" font-size="12" fill="#111827">theta_d={layout["theta_d"]:.3f} deg</text>')
+		lines.append(f'<text x="{dx - 82:.2f}" y="{dy + 10:.2f}" font-size="12" fill="#111827">theta_d={layout["theta_d"]:.3f} deg</text>')
 
 	lines.append('<text x="18" y="24" font-size="14" fill="#111827">Annotated Spectrometer Configuration</text>')
 	lines.append(f'<text x="18" y="44" font-size="12" fill="#374151">theta_c={layout["theta_c"]:.3f}°, alpha={layout["alpha_deg"]:.3f}°, theta_f={layout["theta_f"]:.3f}°, theta_d={layout["theta_d"]:.3f}°</text>')
@@ -1840,13 +1925,174 @@ def write_detector_plot_svg(filepath: str, detector: LinearDetector, canvas_size
 		f.write("\n".join(lines))
 
 
-def plot_detector_output(filepath: str, detector: LinearDetector) -> None:
+def build_detector_histogram_profile(
+	detector: LinearDetector,
+	hits: Optional[Sequence[Dict[str, float]]] = None,
+	bin_width_um: float = DETECTOR_HIST_BIN_WIDTH_UM,
+	use_intensity_weights: bool = False,
+	cover_full_detector: bool = False,
+) -> Tuple[List[float], List[float], float]:
+	hit_rows = list(detector.hits if hits is None else hits)
+	bin_width_mm = max(EPS, bin_width_um * 1e-3)
+	if hit_rows and (not cover_full_detector):
+		x_positions = [detector.ruler_value_mm(h.get("position_mm", 0.0)) for h in hit_rows]
+		x_min = min(x_positions)
+		x_max = max(x_positions)
+		# Add one empty bin on each side so peak width labels are not clipped at edges.
+		x_min -= bin_width_mm
+		x_max += bin_width_mm
+	else:
+		u_min, u_max = detector.u_bounds()
+		x_min = min(detector.ruler_value_mm(u_min), detector.ruler_value_mm(u_max))
+		x_max = max(detector.ruler_value_mm(u_min), detector.ruler_value_mm(u_max))
+	if x_max - x_min <= EPS:
+		x_max = x_min + bin_width_mm
+	bin_count = max(1, int(ceil((x_max - x_min) / bin_width_mm)))
+	centers = [x_min + (i + 0.5) * bin_width_mm for i in range(bin_count)]
+	bin_values = [0.0 for _ in range(bin_count)]
+
+	for hit in hit_rows:
+		x = detector.ruler_value_mm(hit.get("position_mm", 0.0))
+		idx = int((x - x_min) / bin_width_mm)
+		if idx < 0:
+			idx = 0
+		if idx >= bin_count:
+			idx = bin_count - 1
+		if use_intensity_weights:
+			bin_values[idx] += max(0.0, hit.get("intensity", 0.0))
+		else:
+			bin_values[idx] += 1.0
+
+	return centers, bin_values, bin_width_mm
+
+
+def _detect_histogram_peaks(values: Sequence[float], min_fraction: float = 0.08) -> List[int]:
+	if not values:
+		return []
+	y_max = max(values)
+	if y_max <= EPS:
+		return []
+	threshold = y_max * max(0.0, min_fraction)
+	peaks: List[int] = []
+	for i, y in enumerate(values):
+		if y < threshold:
+			continue
+		left = values[i - 1] if i > 0 else -1.0
+		right = values[i + 1] if i + 1 < len(values) else -1.0
+		if y >= left and y >= right and (y > left or y > right):
+			peaks.append(i)
+	return peaks
+
+
+def _estimate_peak_fwhm(xs: Sequence[float], ys: Sequence[float], peak_idx: int) -> Tuple[float, float, float]:
+	if not xs or not ys or peak_idx < 0 or peak_idx >= len(ys):
+		return float("nan"), float("nan"), float("nan")
+	peak_val = ys[peak_idx]
+	if peak_val <= EPS:
+		return float("nan"), float("nan"), float("nan")
+	half = 0.5 * peak_val
+
+	left_cross = float("nan")
+	i = peak_idx
+	while i > 0 and ys[i] >= half:
+		i -= 1
+	if i > 0 or (i == 0 and ys[i] < half):
+		x0, x1 = xs[i], xs[i + 1]
+		y0, y1 = ys[i], ys[i + 1]
+		if abs(y1 - y0) > EPS:
+			left_cross = x0 + (half - y0) * (x1 - x0) / (y1 - y0)
+
+	right_cross = float("nan")
+	i = peak_idx
+	while i + 1 < len(ys) and ys[i] >= half:
+		i += 1
+	if i < len(ys) and ys[i] < half and i - 1 >= 0:
+		x0, x1 = xs[i - 1], xs[i]
+		y0, y1 = ys[i - 1], ys[i]
+		if abs(y1 - y0) > EPS:
+			right_cross = x0 + (half - y0) * (x1 - x0) / (y1 - y0)
+
+	if left_cross != left_cross or right_cross != right_cross:
+		return float("nan"), left_cross, right_cross
+	return max(0.0, right_cross - left_cross), left_cross, right_cross
+
+
+def measure_focal_point_widths(
+	detector: LinearDetector,
+	bin_width_um: float = DETECTOR_HIST_BIN_WIDTH_UM,
+	cluster_width_mm: float = DETECTOR_PEAK_CLUSTER_WIDTH_MM,
+) -> List[Dict[str, float]]:
+	if not detector.hits:
+		return []
+
+	cluster_w = max(EPS, cluster_width_mm)
+	hits_with_pos = sorted(
+		[(detector.ruler_value_mm(h.get("position_mm", 0.0)), h) for h in detector.hits],
+		key=lambda t: t[0],
+	)
+
+	clusters: List[List[Dict[str, float]]] = []
+	current_cluster: List[Dict[str, float]] = [hits_with_pos[0][1]]
+	prev_pos = hits_with_pos[0][0]
+	for pos, hit in hits_with_pos[1:]:
+		if (pos - prev_pos) <= cluster_w:
+			current_cluster.append(hit)
+		else:
+			clusters.append(current_cluster)
+			current_cluster = [hit]
+		prev_pos = pos
+	clusters.append(current_cluster)
+
+	centers, hist_vals, bin_width_mm = build_detector_histogram_profile(
+		detector,
+		bin_width_um=bin_width_um,
+		use_intensity_weights=False,
+		cover_full_detector=False,
+	)
+	if not hist_vals:
+		return []
+	y_max = max(hist_vals)
+	if y_max <= EPS:
+		return []
+
+	peaks: List[Dict[str, float]] = []
+	for cluster_hits in clusters:
+		cluster_positions = sorted(detector.ruler_value_mm(h.get("position_mm", 0.0)) for h in cluster_hits)
+		c_min = cluster_positions[0]
+		c_max = cluster_positions[-1]
+		candidate_indices = [
+			i for i, c in enumerate(centers)
+			if (c_min - 0.5 * bin_width_mm - EPS) <= c <= (c_max + 0.5 * bin_width_mm + EPS)
+		]
+		if not candidate_indices:
+			continue
+		peak_idx = max(candidate_indices, key=lambda j: hist_vals[j])
+		fwhm_mm, left_x, right_x = _estimate_peak_fwhm(centers, hist_vals, peak_idx)
+		if fwhm_mm != fwhm_mm:
+			fallback_w = max(bin_width_mm, c_max - c_min)
+			fwhm_mm = fallback_w
+			left_x = centers[peak_idx] - 0.5 * fallback_w
+			right_x = centers[peak_idx] + 0.5 * fallback_w
+		peaks.append(
+			{
+				"peak_center_mm": centers[peak_idx],
+				"peak_count": hist_vals[peak_idx],
+				"fwhm_mm": max(0.0, fwhm_mm),
+				"left_mm": left_x,
+				"right_mm": right_x,
+			}
+		)
+
+	return peaks
+
+
+def plot_detector_output(filepath: str, detector: LinearDetector, bin_width_um: float = DETECTOR_HIST_BIN_WIDTH_UM) -> None:
 	fig, ax = plt.subplots(figsize=(8.4, 4.5), dpi=160)
 	fig.patch.set_facecolor("#ffffff")
 	ax.set_facecolor("#ffffff")
-	ax.set_title("Detector Intensity vs Position", fontsize=12, color="#111827")
+	ax.set_title("Detector Hit Histogram", fontsize=12, color="#111827")
 	ax.set_xlabel("Detector position (mm, side-zero)", fontsize=10, color="#374151")
-	ax.set_ylabel("Intensity", fontsize=10, color="#374151")
+	ax.set_ylabel("Ray count / bin", fontsize=10, color="#374151")
 	ax.xaxis.set_major_locator(MultipleLocator(5.0))
 	ax.xaxis.set_minor_locator(MultipleLocator(1.0))
 	ax.grid(which="major", color="#cbd5e1", linewidth=0.8)
@@ -1864,70 +2110,117 @@ def plot_detector_output(filepath: str, detector: LinearDetector) -> None:
 		plt.close(fig)
 		return
 
-	sorted_hits = sorted(detector.hits, key=lambda h: h["position_mm"])
-	x_raw = [h["position_mm"] for h in sorted_hits]
-	y_raw = [h["intensity"] for h in sorted_hits]
-	w_raw = [h["wavelength_nm"] for h in sorted_hits]
+	centers, hist_vals, bin_width_mm = build_detector_histogram_profile(
+		detector,
+		bin_width_um=bin_width_um,
+		use_intensity_weights=False,
+		cover_full_detector=True,
+	)
+	peak = max(hist_vals) if hist_vals else 0.0
+	ax.bar(
+		centers,
+		hist_vals,
+		width=bin_width_mm * 0.94,
+		color="#93c5fd",
+		edgecolor="#1e3a8a",
+		linewidth=0.25,
+		zorder=3,
+	)
 
-	# Merge duplicate detector coordinates to keep interpolation monotonic in x.
-	x_unique: List[float] = []
-	y_unique: List[float] = []
-	w_unique: List[float] = []
-	for x, y, w in zip(x_raw, y_raw, w_raw):
-		if x_unique and abs(x - x_unique[-1]) < 1e-9:
-			y_prev = y_unique[-1]
-			y_new = y_prev + y
-			w_unique[-1] = (w_unique[-1] * y_prev + w * y) / max(EPS, y_new)
-			y_unique[-1] = y_new
-		else:
-			x_unique.append(x)
-			y_unique.append(y)
-			w_unique.append(w)
+	focal_peak_rows = measure_focal_point_widths(detector, bin_width_um=bin_width_um)
+	for row in focal_peak_rows:
+		peak_center = row["peak_center_mm"]
+		peak_count = row["peak_count"]
+		fwhm_mm = row["fwhm_mm"]
+		left_x = row["left_mm"]
+		right_x = row["right_mm"]
+		half = 0.5 * peak_count
+		ax.plot([left_x, right_x], [half, half], color="#b45309", linewidth=1.3, zorder=5)
+		ax.text(
+			peak_center,
+			peak_count * 1.02,
+			f"{fwhm_mm * 1e3:.1f} um",
+			ha="center",
+			va="bottom",
+			fontsize=6.7,
+			color="#7c2d12",
+			rotation=0,
+			zorder=6,
+		)
 
-	if len(x_unique) == 1:
-		x_interp = x_unique * 2
-		y_interp = y_unique * 2
-		w_interp = w_unique * 2
-	else:
-		sample_count = 1400
-		x_interp = [x_unique[0] + i * (x_unique[-1] - x_unique[0]) / (sample_count - 1) for i in range(sample_count)]
-		y_interp: List[float] = []
-		w_interp: List[float] = []
-		j = 0
-		for x in x_interp:
-			while j < len(x_unique) - 2 and x > x_unique[j + 1]:
-				j += 1
-			x0 = x_unique[j]
-			x1 = x_unique[j + 1]
-			y0 = y_unique[j]
-			y1 = y_unique[j + 1]
-			w0 = w_unique[j]
-			w1 = w_unique[j + 1]
-			t = 0.0 if abs(x1 - x0) < EPS else (x - x0) / (x1 - x0)
-			y_interp.append(y0 + (y1 - y0) * t)
-			w_interp.append(w0 + (w1 - w0) * t)
+	u_min, u_max = detector.u_bounds()
+	det_x_min = min(detector.ruler_value_mm(u_min), detector.ruler_value_mm(u_max))
+	det_x_max = max(detector.ruler_value_mm(u_min), detector.ruler_value_mm(u_max))
+	ax.set_xlim(det_x_min, det_x_max)
+	ax.set_ylim(0.0, peak * 1.1 if peak > 0.0 else 1.0)
+	occupied_span_mm = float("nan")
+	occupied_max_from_zero_mm = float("nan")
+	if detector.hits:
+		hit_xs = [detector.ruler_value_mm(h.get("position_mm", 0.0)) for h in detector.hits]
+		occ_min = min(hit_xs)
+		occ_max = max(hit_xs)
+		occupied_span_mm = max(0.0, occ_max - occ_min)
+		occupied_max_from_zero_mm = max(0.0, occ_max)
+		ax.axvline(occ_min, color="#475569", linewidth=1.0, linestyle=":", zorder=4, alpha=0.8)
+		ax.axvline(occ_max, color="#475569", linewidth=1.0, linestyle=":", zorder=4, alpha=0.8)
+		ax.axvspan(occ_min, occ_max, color="#cbd5e1", alpha=0.18, zorder=1)
+	ax.text(
+		0.02,
+		0.96,
+		f"Bin width: {bin_width_um:.3f} um\nY-axis is number of rays in each detector bin\n"
+		f"Peak clusters merge hits within {DETECTOR_PEAK_CLUSTER_WIDTH_MM:.1f} mm\n"
+		f"Detector width shown: {det_x_max - det_x_min:.3f} mm\n"
+		f"Hit occupied span (max-min): {occupied_span_mm:.3f} mm\n"
+		f"Hit max from side-zero: {occupied_max_from_zero_mm:.3f} mm",
+		transform=ax.transAxes,
+		ha="left",
+		va="top",
+		fontsize=8.0,
+		color="#334155",
+		bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#cbd5e1", alpha=0.92),
+	)
+	fig.tight_layout()
+	fig.savefig(filepath, bbox_inches="tight")
+	plt.close(fig)
 
-	for i in range(len(x_interp) - 1):
-		x0 = detector.ruler_value_mm(x_interp[i])
-		x1 = detector.ruler_value_mm(x_interp[i + 1])
-		y0 = y_interp[i]
-		y1 = y_interp[i + 1]
-		wl_mid = 0.5 * (w_interp[i] + w_interp[i + 1])
-		ax.fill_between([x0, x1], [y0, y1], [0.0, 0.0], color=wavelength_to_rgba(wl_mid, alpha=0.26), linewidth=0.0, zorder=1)
 
-	peak = max(y_interp) if y_interp else 0.0
-	hit_colors = [wavelength_to_rgba(wl, alpha=0.95) for wl in w_raw]
-	x_raw_side_zero = [detector.ruler_value_mm(x) for x in x_raw]
-	ax.scatter(x_raw_side_zero, y_raw, s=26, c=hit_colors, edgecolors="#1f2937", linewidths=0.35, label="Incident points", zorder=7)
+def plot_detector_intensity_vs_position(filepath: str, detector: LinearDetector) -> None:
+	fig, ax = plt.subplots(figsize=(8.4, 4.5), dpi=160)
+	fig.patch.set_facecolor("#ffffff")
+	ax.set_facecolor("#ffffff")
+	ax.set_title("Detector Intensity vs Position", fontsize=12, color="#111827")
+	ax.set_xlabel("Detector position (mm, side-zero)", fontsize=10, color="#374151")
+	ax.set_ylabel("Summed intensity", fontsize=10, color="#374151")
+	ax.xaxis.set_major_locator(MultipleLocator(5.0))
+	ax.xaxis.set_minor_locator(MultipleLocator(1.0))
+	ax.grid(which="major", color="#cbd5e1", linewidth=0.8)
+	ax.grid(which="minor", color="#e2e8f0", linewidth=0.45)
 
-	x_interp_side_zero = [detector.ruler_value_mm(x) for x in x_interp]
-	ax.plot(x_interp_side_zero, y_interp, color="#1d4ed8", linewidth=2.0, label="Interpolated profile", zorder=6)
+	if not detector.hits:
+		ax.text(0.5, 0.5, "No detector hits", ha="center", va="center", transform=ax.transAxes)
+		fig.tight_layout()
+		fig.savefig(filepath, bbox_inches="tight")
+		plt.close(fig)
+		return
+
+	by_pos: Dict[float, float] = {}
+	for hit in detector.hits:
+		x = detector.ruler_value_mm(hit.get("position_mm", 0.0))
+		x_key = round(x, 9)
+		by_pos[x_key] = by_pos.get(x_key, 0.0) + max(0.0, hit.get("intensity", 0.0))
+
+	xs = sorted(by_pos.keys())
+	ys = [by_pos[x] for x in xs]
+	ax.plot(xs, ys, color="#1d4ed8", linewidth=1.8, alpha=0.82, zorder=2)
+	ax.scatter(xs, ys, s=24, color="#38bdf8", edgecolors="#1f2937", linewidths=0.3, zorder=3)
+
 	u_min, u_max = detector.u_bounds()
 	x_min = detector.ruler_value_mm(u_min)
 	x_max = detector.ruler_value_mm(u_max)
 	ax.set_xlim(min(x_min, x_max), max(x_min, x_max))
-	ax.set_ylim(0.0, peak * 1.1 if peak > 0.0 else 1.0)
-	ax.legend(frameon=False, fontsize=8, loc="upper right")
+	y_peak = max(ys) if ys else 1.0
+	ax.set_ylim(0.0, y_peak * 1.1 if y_peak > 0.0 else 1.0)
+
 	fig.tight_layout()
 	fig.savefig(filepath, bbox_inches="tight")
 	plt.close(fig)
@@ -1985,7 +2278,8 @@ def build_probe_scene(
 		id="WF_PROBE",
 		position=probe_position,
 		rotation_deg=det.rotation_deg,
-		width_mm=det.width_mm,
+		width_mm=max(WAVEFRONT_PROBE_WIDTH_MM, det.width_mm),
+		transparent=True,
 	)
 	elements_probe: List[OpticalElement] = [e for e in elements if not isinstance(e, LinearDetector)]
 	elements_probe.append(probe)
@@ -2048,6 +2342,8 @@ def run_uniform_broadband_scan(
 		chief_theta_deg = float("nan")
 		spot_sigma_mm = float("nan")
 		spot_fwhm_mm = float("nan")
+		hist_peak_center_side_zero_mm = float("nan")
+		hist_peak_fwhm_mm = float("nan")
 		if detector_scan.hits:
 			best_hit = max(detector_scan.hits, key=lambda h: h["intensity"])
 			chief_u = best_hit["position_mm"]
@@ -2061,26 +2357,53 @@ def run_uniform_broadband_scan(
 				spot_sigma_mm = sqrt(max(0.0, var_u))
 				spot_fwhm_mm = 2.355 * spot_sigma_mm
 
+			h_centers, h_vals, _ = build_detector_histogram_profile(
+				detector_scan,
+				hits=detector_scan.hits,
+				bin_width_um=DETECTOR_HIST_BIN_WIDTH_UM,
+				use_intensity_weights=False,
+			)
+			if h_vals and max(h_vals) > EPS:
+				peak_idx = max(range(len(h_vals)), key=lambda j: h_vals[j])
+				hist_peak_center_side_zero_mm = h_centers[peak_idx]
+				fwhm_mm, _, _ = _estimate_peak_fwhm(h_centers, h_vals, peak_idx)
+				if fwhm_mm == fwhm_mm:
+					hist_peak_fwhm_mm = fwhm_mm
+					spot_fwhm_mm = fwhm_mm
+
 		wf_u = float("nan")
 		wf_theta_deg = float("nan")
 		wf_probe_side_zero = float("nan")
 		wf_focus_distance_mm = float("nan")
 		wf_focus_plane_offset_mm = float("nan")
+		wf_focus_point_x_mm = float("nan")
+		wf_focus_point_y_mm = float("nan")
+		wf_focal_spot_diameter_mm = float("nan")
+		wf_focal_spot_fwhm_mm = float("nan")
 		if include_wavefront and wf_src is not None and wf_probe is not None:
 			wf_src.wavelength_nm = wl
 			wf_probe.hits.clear()
 			trace(sources=[wf_src], elements=elements_probe, max_bounces=8, intensity_cutoff=1e-5)
-			if wf_probe.hits:
-				best_probe = max(wf_probe.hits, key=lambda h: h["intensity"])
+			post_m2_hits = _filter_post_m2_probe_hits(wf_probe.hits)
+			if post_m2_hits:
+				best_probe = max(post_m2_hits, key=lambda h: h["intensity"])
 				wf_u = best_probe["position_mm"]
 				wf_theta_deg = degrees(atan2(best_probe.get("dir_y", 0.0), best_probe.get("dir_x", 1.0)))
 				wf_probe_side_zero = detector_scan.ruler_value_mm(wf_u)
-				focus_point = _estimate_focus_point_from_hits(wf_probe.hits)
+				focus_point = _estimate_focus_point_from_hits(post_m2_hits)
 				if focus_point is not None:
+					wf_focus_point_x_mm = focus_point[0]
+					wf_focus_point_y_mm = focus_point[1]
 					probe_point = (best_probe.get("x_mm", 0.0), best_probe.get("y_mm", 0.0))
 					wf_focus_distance_mm = v_len(v_sub(focus_point, probe_point))
 					focus_rel = v_sub(focus_point, detector_scan.position)
 					wf_focus_plane_offset_mm = v_dot(focus_rel, detector_scan.normal())
+					chief_dir = (best_probe.get("dir_x", 1.0), best_probe.get("dir_y", 0.0))
+					wf_focal_spot_diameter_mm, wf_focal_spot_fwhm_mm = _measure_wavefront_focus_spot(
+						post_m2_hits,
+						focus_point,
+						chief_dir,
+					)
 
 		rows.append(
 			{
@@ -2092,11 +2415,17 @@ def run_uniform_broadband_scan(
 				"chief_theta_deg": chief_theta_deg,
 				"spot_sigma_mm": spot_sigma_mm,
 				"spot_fwhm_mm": spot_fwhm_mm,
+				"hist_peak_center_side_zero_mm": hist_peak_center_side_zero_mm,
+				"hist_peak_fwhm_mm": hist_peak_fwhm_mm,
 				"wavefront_u_mm": wf_u,
 				"wavefront_probe_side_zero_mm": wf_probe_side_zero,
 				"wavefront_theta_deg": wf_theta_deg,
 				"wavefront_focus_distance_mm": wf_focus_distance_mm,
 				"wavefront_focus_plane_offset_mm": wf_focus_plane_offset_mm,
+				"wavefront_focus_point_x_mm": wf_focus_point_x_mm,
+				"wavefront_focus_point_y_mm": wf_focus_point_y_mm,
+				"wavefront_focal_spot_diameter_mm": wf_focal_spot_diameter_mm,
+				"wavefront_focal_spot_fwhm_mm": wf_focal_spot_fwhm_mm,
 			}
 		)
 	return rows
@@ -2123,9 +2452,10 @@ def estimate_focal_points_over_wavelength(
 		wf_src.wavelength_nm = wl
 		wf_probe.hits.clear()
 		trace(sources=[wf_src], elements=elements_probe, max_bounces=8, intensity_cutoff=1e-5)
-		if not wf_probe.hits:
+		post_m2_hits = _filter_post_m2_probe_hits(wf_probe.hits)
+		if not post_m2_hits:
 			continue
-		focus_point = _estimate_focus_point_from_hits(wf_probe.hits)
+		focus_point = _estimate_focus_point_from_hits(post_m2_hits)
 		if focus_point is None:
 			continue
 		rows.append((wl, focus_point[0], focus_point[1]))
@@ -2181,6 +2511,165 @@ def _estimate_focus_point_from_hits(hits: Sequence[Dict[str, float]]) -> Optiona
 	return (fx, fy)
 
 
+def _filter_post_m2_probe_hits(hits: Sequence[Dict[str, float]]) -> List[Dict[str, float]]:
+	# Focus points should be inferred from rays immediately after reflection on M2.
+	return [h for h in hits if h.get("prev_component_id") == "M2"]
+
+
+def _measure_wavefront_focus_spot(
+	hits: Sequence[Dict[str, float]],
+	focus_point: Tuple[float, float],
+	chief_dir: Tuple[float, float],
+) -> Tuple[float, float]:
+	# Measure bundle width on a focal plane passing through focus_point, normal to chief_dir.
+	if len(hits) < 2:
+		return float("nan"), float("nan")
+	np = v_norm(chief_dir)
+	tp = v_perp(np)
+	coords: List[Tuple[float, float]] = []
+	for h in hits:
+		px = h.get("x_mm", 0.0)
+		py = h.get("y_mm", 0.0)
+		dx = h.get("dir_x", 1.0)
+		dy = h.get("dir_y", 0.0)
+		d = v_norm((dx, dy))
+		den = v_dot(d, np)
+		if abs(den) <= EPS:
+			continue
+		t = v_dot(v_sub(focus_point, (px, py)), np) / den
+		q = v_add((px, py), v_scale(d, t))
+		u = v_dot(v_sub(q, focus_point), tp)
+		w = max(0.0, h.get("intensity", 0.0))
+		coords.append((u, w))
+	if len(coords) < 2:
+		return float("nan"), float("nan")
+	us = [u for u, _ in coords]
+	diameter_mm = max(us) - min(us)
+	weights = [w for _, w in coords]
+	w_sum = sum(weights)
+	fwhm_mm = float("nan")
+	if w_sum > EPS:
+		u_mean = sum(w * u for (u, w) in coords) / w_sum
+		var_u = sum(w * (u - u_mean) * (u - u_mean) for (u, w) in coords) / w_sum
+		sigma = sqrt(max(0.0, var_u))
+		fwhm_mm = 2.355 * sigma
+	return max(0.0, diameter_mm), max(0.0, fwhm_mm) if fwhm_mm == fwhm_mm else float("nan")
+
+
+def _fit_circle_to_points(points: Sequence[Tuple[float, float]]) -> Optional[Tuple[float, float, float]]:
+	if len(points) < 3:
+		return None
+	ordered = sorted(points, key=lambda p: p[0])
+	x_min = ordered[0][0]
+	x_max = ordered[-1][0]
+	if abs(x_max - x_min) <= EPS:
+		return None
+	x_mid = 0.5 * (x_min + x_max)
+	window_half = 0.30 * (x_max - x_min)
+	window = [(x, y) for x, y in ordered if abs(x - x_mid) <= window_half]
+	if len(window) < 3:
+		window = ordered
+	rows = []
+	rhs = []
+	for x, y in window:
+		rows.append((2.0 * x, 2.0 * y, 1.0))
+		rhs.append(x * x + y * y)
+	if len(rows) < 3:
+		return None
+	if len(rows) == 3:
+		solution = _solve_3x3_linear_system(rows, rhs)
+	else:
+		# Normal equations for the overdetermined fit using all points.
+		a11 = a12 = a13 = a22 = a23 = a33 = 0.0
+		b1 = b2 = b3 = 0.0
+		for (a, b, c), d in zip(rows, rhs):
+			a11 += a * a
+			a12 += a * b
+			a13 += a * c
+			a22 += b * b
+			a23 += b * c
+			a33 += c * c
+			b1 += a * d
+			b2 += b * d
+			b3 += c * d
+		solution = _solve_3x3_linear_system(
+			((a11, a12, a13), (a12, a22, a23), (a13, a23, a33)),
+			(b1, b2, b3),
+		)
+	if solution is None:
+		return None
+	center_x, center_y, c_term = solution
+	radius_sq = center_x * center_x + center_y * center_y + c_term
+	if radius_sq <= EPS:
+		return None
+	return (center_x, center_y, sqrt(max(EPS, radius_sq)))
+
+
+def _solve_3x3_linear_system(matrix: Sequence[Sequence[float]], vector: Sequence[float]) -> Optional[Tuple[float, float, float]]:
+	if len(matrix) != 3 or len(vector) != 3:
+		return None
+	a = [list(row[:3]) for row in matrix[:3]]
+	b = [float(vector[0]), float(vector[1]), float(vector[2])]
+	for pivot_index in range(3):
+		pivot_row = max(range(pivot_index, 3), key=lambda r: abs(a[r][pivot_index]))
+		if abs(a[pivot_row][pivot_index]) <= EPS:
+			return None
+		if pivot_row != pivot_index:
+			a[pivot_index], a[pivot_row] = a[pivot_row], a[pivot_index]
+			b[pivot_index], b[pivot_row] = b[pivot_row], b[pivot_index]
+		pivot = a[pivot_index][pivot_index]
+		for col in range(pivot_index, 3):
+			a[pivot_index][col] /= pivot
+		b[pivot_index] /= pivot
+		for row in range(3):
+			if row == pivot_index:
+				continue
+			factor = a[row][pivot_index]
+			if abs(factor) <= EPS:
+				continue
+			for col in range(pivot_index, 3):
+				a[row][col] -= factor * a[pivot_index][col]
+			b[row] -= factor * b[pivot_index]
+	return (b[0], b[1], b[2])
+
+
+def _radius_of_curvature_from_center_samples(samples: Sequence[Tuple[float, float]]) -> float:
+	# Fit a local quadratic around the middle of the probe and evaluate curvature there.
+	if len(samples) < 3:
+		return 0.0
+	ordered = sorted(samples, key=lambda s: s[0])
+	x_min = ordered[0][0]
+	x_max = ordered[-1][0]
+	if abs(x_max - x_min) <= EPS:
+		return 0.0
+	x_mid = 0.5 * (x_min + x_max)
+	half_window = 0.25 * (x_max - x_min)
+	window = [(x, y) for x, y in ordered if abs(x - x_mid) <= half_window]
+	if len(window) < 3:
+		window = ordered
+	shifted_xs = [x - x_mid for x, _ in window]
+	ys = [y for _, y in window]
+	n = float(len(window))
+	s1 = sum(shifted_xs)
+	s2 = sum(x * x for x in shifted_xs)
+	s3 = sum(x * x * x for x in shifted_xs)
+	s4 = sum(x * x * x * x for x in shifted_xs)
+	t0 = sum(ys)
+	t1 = sum(x * y for x, y in zip(shifted_xs, ys))
+	t2 = sum((x * x) * y for x, y in zip(shifted_xs, ys))
+	coeffs = _solve_3x3_linear_system(
+		((s4, s3, s2), (s3, s2, s1), (s2, s1, n)),
+		(t2, t1, t0),
+	)
+	if coeffs is None:
+		return 0.0
+	a, b, _ = coeffs
+	curvature_den = abs(2.0 * a)
+	if curvature_den <= EPS:
+		return 0.0
+	return ((1.0 + b * b) ** 1.5) / curvature_den
+
+
 def _local_inverse_dispersion_samples(chief_samples: Sequence[Tuple[float, float]]) -> List[Tuple[float, float]]:
 	# Returns list of (wavelength_nm, nm_per_mm) using local finite differences.
 	if len(chief_samples) < 2:
@@ -2212,8 +2701,38 @@ def _local_inverse_dispersion_samples(chief_samples: Sequence[Tuple[float, float
 def summarize_configuration_stats(
 	scan_rows: Sequence[Dict[str, float]],
 	spatial_resolution_mm: float = RESOLUTION_SPATIAL_MM,
-	slit_width_um: float = SLIT_WIDTH_UM,
 ) -> Dict[str, float]:
+	def estimate_incident_lengths_mm(
+		mid_wl_nm: float,
+		order_abs_value: int,
+		detector_positions_side_zero_mm: Sequence[float],
+	) -> Dict[str, float]:
+		# Beam-footprint chain based on the user's geometric relations.
+		theta_d_rad = radians(0.5 * THETA_DIVERGENCE_DEG)
+		theta_c_rad = radians(THETA_C_DEG)
+		alpha_rad_local = radians(ALPHA_DEG)
+		grating_spacing_mm = 1.0 / GRATING_GROOVES_PER_MM
+
+		w_c_mm = 2.0 * M1_FOCAL_LENGTH_MM * cos(theta_c_rad) * tan(theta_d_rad)
+		w_g_mm = w_c_mm * cos(theta_c_rad)
+
+		sin_beta = order_abs_value * ((mid_wl_nm * 1e-6) / grating_spacing_mm) - sin(alpha_rad_local)
+		sin_beta = max(-1.0, min(1.0, sin_beta))
+		beta_rad = asin(sin_beta)
+		w_f_mm = w_g_mm * (cos(beta_rad) / max(EPS, cos(alpha_rad_local)))
+
+		if detector_positions_side_zero_mm:
+			det_incident_mm = max(detector_positions_side_zero_mm) - min(detector_positions_side_zero_mm)
+		else:
+			det_incident_mm = 0.0
+
+		return {
+			"incident_length_m1_mm": min(M1_DIAMETER_MM, max(0.0, w_c_mm)),
+			"incident_length_grating_mm": min(GRATING_WIDTH_MM, max(0.0, w_g_mm)),
+			"incident_length_m2_mm": min(M2_DIAMETER_MM, max(0.0, w_f_mm)),
+			"incident_length_detector_mm": max(0.0, det_incident_mm),
+		}
+
 	if GRATING_PRIMARY_ORDER != 0:
 		order_abs = abs(GRATING_PRIMARY_ORDER)
 	else:
@@ -2223,41 +2742,52 @@ def summarize_configuration_stats(
 	illuminated_grooves = max(EPS, illuminated_width_mm * GRATING_GROOVES_PER_MM)
 
 	if not scan_rows:
+		incident_lengths_empty = estimate_incident_lengths_mm(0.0, order_abs, [])
 		return {
 			"input_brightness_norm": 1.0,
 			"detected_brightness_norm": 0.0,
 			"throughput_percent": 0.0,
 			"resolution_spatial_mm": spatial_resolution_mm,
-			"slit_width_um": slit_width_um,
-			"slit_height_mm": SLIT_HEIGHT_MM,
 			"dispersion_mm_per_nm": 0.0,
 			"dispersion_nm_per_mm": 0.0,
 			"delta_lambda_pixel_nm": 0.0,
-			"delta_lambda_slit_nm": 0.0,
 			"delta_lambda_detector_nm": 0.0,
 			"delta_lambda_grating_nm": 0.0,
 			"delta_lambda_combined_nm": 0.0,
 			"delta_lambda_combined_min_nm": 0.0,
 			"delta_lambda_combined_max_nm": 0.0,
-			"slit_geometric_blur_mm": 0.0,
 			"central_wavelength_nm": 0.0,
+			"incident_length_m1_mm": incident_lengths_empty["incident_length_m1_mm"],
+			"incident_length_grating_mm": incident_lengths_empty["incident_length_grating_mm"],
+			"incident_length_m2_mm": incident_lengths_empty["incident_length_m2_mm"],
+			"incident_length_detector_mm": incident_lengths_empty["incident_length_detector_mm"],
 			"grating_order_for_resolution": float(order_abs),
 			"grating_illuminated_width_mm": illuminated_width_mm,
 			"illuminated_grooves": illuminated_grooves,
 			"resolving_power_pixel": 0.0,
-			"resolving_power_slit": 0.0,
 			"resolving_power_detector": 0.0,
 			"resolving_power_grating": 0.0,
 			"resolving_power_combined": 0.0,
 			"convolution_sigma_nm": 0.0,
 			"unique_wavelength_hits": 0.0,
 			"wavefront_curvature_radius_mm": 0.0,
+			"wavefront_circle_center_x_mm": 0.0,
+			"wavefront_circle_center_y_mm": 0.0,
 			"focus_fit_slope_mm_per_mm": 0.0,
 			"focus_fit_intercept_mm": 0.0,
 			"focus_fit_mean_distance_mm": 0.0,
 			"detector_forward_toward_m2_mm": 0.0,
 			"detector_backward_away_m2_mm": 0.0,
 			"detector_rotation_adjust_deg": 0.0,
+			"detector_hist_bin_width_um": DETECTOR_HIST_BIN_WIDTH_UM,
+			"detector_hist_peak_fwhm_median_mm": 0.0,
+			"detector_hist_peak_fwhm_median_nm": 0.0,
+			"detector_hist_peak_fwhm_max_mm": 0.0,
+			"detector_hist_peak_fwhm_max_wavelength_nm": 0.0,
+			"wavefront_focal_spot_diameter_median_mm": 0.0,
+			"wavefront_focal_spot_diameter_max_mm": 0.0,
+			"wavefront_focal_spot_diameter_max_wavelength_nm": 0.0,
+			"wavefront_focal_spot_fwhm_median_mm": 0.0,
 		}
 
 	emitted_total = sum(r["incident_power"] for r in scan_rows)
@@ -2286,14 +2816,13 @@ def summarize_configuration_stats(
 	local_disp = _local_inverse_dispersion_samples(chief_samples)
 	if not local_disp:
 		local_disp = [(mid_wl, med_nm_per_mm)] if med_nm_per_mm > EPS else []
+	detector_positions_side_zero = [
+		r.get("hist_peak_center_side_zero_mm", float("nan"))
+		for r in scan_rows
+		if not (r.get("hist_peak_center_side_zero_mm", float("nan")) != r.get("hist_peak_center_side_zero_mm", float("nan")))
+	]
+	incident_lengths = estimate_incident_lengths_mm(mid_wl, order_abs, detector_positions_side_zero)
 
-	slit_width_mm = max(EPS, slit_width_um * 1e-3)
-	alpha_rad = radians(ALPHA_DEG)
-	grating_d_mm = 1.0 / GRATING_GROOVES_PER_MM
-	slit_blur_samples_mm: List[float] = []
-
-	delta_pixel_samples: List[float] = []
-	delta_slit_samples: List[float] = []
 	delta_detector_samples: List[float] = []
 	delta_grating_samples: List[float] = []
 	delta_total_samples: List[float] = []
@@ -2306,16 +2835,6 @@ def summarize_configuration_stats(
 		spot_by_wavelength[float(wl)] = max(0.0, float(spot))
 	for wl_nm, local_nm_per_mm in local_disp:
 		pixel_spatial_mm = max(EPS, spatial_resolution_mm)
-		sin_beta = order_abs * ((wl_nm * 1e-6) / grating_d_mm) - sin(alpha_rad)
-		if abs(sin_beta) >= 1.0:
-			cos_beta = EPS
-		else:
-			cos_beta = sqrt(max(EPS, 1.0 - sin_beta * sin_beta))
-		m_anamorphic = (M2_FOCAL_LENGTH_MM / M1_FOCAL_LENGTH_MM) * (cos(alpha_rad) / max(EPS, cos_beta))
-		slit_geometric_local_mm = abs(SLIT_IMAGE_MAGNIFICATION * m_anamorphic * slit_width_mm)
-
-		delta_pixel = local_nm_per_mm * pixel_spatial_mm
-		delta_slit = local_nm_per_mm * slit_geometric_local_mm
 		spot_fwhm_mm = spot_by_wavelength.get(wl_nm, float("nan"))
 		if spot_fwhm_mm == spot_fwhm_mm:
 			detector_effective_spatial_mm = max(pixel_spatial_mm, spot_fwhm_mm)
@@ -2325,36 +2844,44 @@ def summarize_configuration_stats(
 		delta_grating = wl_nm / (order_abs * illuminated_grooves)
 		delta_total = sqrt(delta_detector * delta_detector + delta_grating * delta_grating)
 
-		delta_pixel_samples.append(delta_pixel)
-		delta_slit_samples.append(delta_slit)
 		delta_detector_samples.append(delta_detector)
-		slit_blur_samples_mm.append(slit_geometric_local_mm)
 		delta_grating_samples.append(delta_grating)
 		delta_total_samples.append(delta_total)
 
-	delta_lambda_pixel = median(delta_pixel_samples) if delta_pixel_samples else 0.0
-	delta_lambda_slit = median(delta_slit_samples) if delta_slit_samples else 0.0
+	delta_lambda_pixel = (max(EPS, spatial_resolution_mm) / med_mm_per_nm) if med_mm_per_nm > EPS else 0.0
 	delta_lambda_detector = median(delta_detector_samples) if delta_detector_samples else delta_lambda_pixel
 	delta_lambda_grating = median(delta_grating_samples) if delta_grating_samples else 0.0
 	delta_lambda_combined = median(delta_total_samples) if delta_total_samples else 0.0
 	delta_lambda_combined_min = min(delta_total_samples) if delta_total_samples else 0.0
 	delta_lambda_combined_max = max(delta_total_samples) if delta_total_samples else 0.0
-	slit_geometric_blur_mm = median(slit_blur_samples_mm) if slit_blur_samples_mm else abs(SLIT_IMAGE_MAGNIFICATION * slit_width_mm)
 
 	resolving_power_pixel = 0.0 if delta_lambda_pixel <= EPS else (mid_wl / delta_lambda_pixel)
-	resolving_power_slit = 0.0 if delta_lambda_slit <= EPS else (mid_wl / delta_lambda_slit)
 	resolving_power_detector = 0.0 if delta_lambda_detector <= EPS else (mid_wl / delta_lambda_detector)
 	resolving_power_grating = 0.0 if delta_lambda_grating <= EPS else (mid_wl / delta_lambda_grating)
 	resolving_power_combined = 0.0 if delta_lambda_combined <= EPS else (mid_wl / delta_lambda_combined)
 	convolution_sigma_nm = delta_lambda_combined / 2.355 if delta_lambda_combined > EPS else 0.0
 
-	wf_samples = [
-		(r["wavefront_u_mm"], r["wavefront_theta_deg"])
+	focus_point_samples = [
+		(r.get("wavefront_focus_point_x_mm", float("nan")), r.get("wavefront_focus_point_y_mm", float("nan")))
 		for r in scan_rows
-		if not (r["wavefront_u_mm"] != r["wavefront_u_mm"]) and not (r["wavefront_theta_deg"] != r["wavefront_theta_deg"])
+		if not (r.get("wavefront_focus_point_x_mm", float("nan")) != r.get("wavefront_focus_point_x_mm", float("nan")))
+		and not (r.get("wavefront_focus_point_y_mm", float("nan")) != r.get("wavefront_focus_point_y_mm", float("nan")))
 	]
-	wf_samples.sort(key=lambda x: x[0])
-	wf_radius_mm = _curvature_radius_from_angle_vs_u(wf_samples)
+	circle_fit = _fit_circle_to_points(focus_point_samples)
+	wf_radius_mm = 0.0
+	wf_circle_center_x_mm = 0.0
+	wf_circle_center_y_mm = 0.0
+	if circle_fit is not None:
+		wf_circle_center_x_mm, wf_circle_center_y_mm, wf_radius_mm = circle_fit
+	else:
+		wf_samples = [
+			(r["wavefront_u_mm"], r["wavefront_theta_deg"])
+			for r in scan_rows
+			if not (r["wavefront_u_mm"] != r["wavefront_u_mm"])
+			and not (r["wavefront_theta_deg"] != r["wavefront_theta_deg"])
+		]
+		wf_samples.sort(key=lambda x: x[0])
+		wf_radius_mm = _curvature_radius_from_angle_vs_u(wf_samples)
 
 	focus_samples = [
 		(r.get("wavefront_probe_side_zero_mm", float("nan")), r.get("wavefront_focus_plane_offset_mm", float("nan")))
@@ -2393,46 +2920,95 @@ def summarize_configuration_stats(
 		# Small-angle correction to make focus line parallel to detector (flatten slope).
 		detector_rotation_adjust_deg = -degrees(atan2(focus_fit_slope, 1.0))
 
+	hist_fwhm_pairs = [
+		(r.get("wavelength_nm", float("nan")), r.get("hist_peak_fwhm_mm", float("nan")))
+		for r in scan_rows
+		if not (r.get("hist_peak_fwhm_mm", float("nan")) != r.get("hist_peak_fwhm_mm", float("nan")))
+	]
+	hist_fwhm_vals_mm = [max(0.0, v) for _, v in hist_fwhm_pairs]
+	hist_fwhm_median_mm = median(hist_fwhm_vals_mm) if hist_fwhm_vals_mm else 0.0
+	hist_fwhm_median_nm = hist_fwhm_median_mm * med_nm_per_mm
+	hist_fwhm_max_mm = 0.0
+	hist_fwhm_max_wl = 0.0
+	if hist_fwhm_pairs:
+		hist_fwhm_max_wl, hist_fwhm_max_mm = max(hist_fwhm_pairs, key=lambda t: t[1])
+
+	wf_spot_diam_pairs = [
+		(r.get("wavelength_nm", float("nan")), r.get("wavefront_focal_spot_diameter_mm", float("nan")))
+		for r in scan_rows
+		if not (r.get("wavefront_focal_spot_diameter_mm", float("nan")) != r.get("wavefront_focal_spot_diameter_mm", float("nan")))
+	]
+	wf_spot_fwhm_vals = [
+		r.get("wavefront_focal_spot_fwhm_mm", float("nan"))
+		for r in scan_rows
+		if not (r.get("wavefront_focal_spot_fwhm_mm", float("nan")) != r.get("wavefront_focal_spot_fwhm_mm", float("nan")))
+	]
+	wf_spot_diam_vals_mm = [max(0.0, v) for _, v in wf_spot_diam_pairs]
+	wf_spot_diam_median_mm = median(wf_spot_diam_vals_mm) if wf_spot_diam_vals_mm else 0.0
+	wf_spot_diam_max_mm = 0.0
+	wf_spot_diam_max_wl = 0.0
+	if wf_spot_diam_pairs:
+		wf_spot_diam_max_wl, wf_spot_diam_max_mm = max(wf_spot_diam_pairs, key=lambda t: t[1])
+	wf_spot_fwhm_median_mm = median([max(0.0, v) for v in wf_spot_fwhm_vals]) if wf_spot_fwhm_vals else 0.0
+
 	return {
 		"input_brightness_norm": 1.0,
 		"detected_brightness_norm": throughput,
 		"throughput_percent": throughput * 100.0,
 		"resolution_spatial_mm": spatial_resolution_mm,
-		"slit_width_um": slit_width_um,
-		"slit_height_mm": SLIT_HEIGHT_MM,
 		"dispersion_mm_per_nm": med_mm_per_nm,
 		"dispersion_nm_per_mm": med_nm_per_mm,
 		"delta_lambda_pixel_nm": delta_lambda_pixel,
-		"delta_lambda_slit_nm": delta_lambda_slit,
 		"delta_lambda_detector_nm": delta_lambda_detector,
 		"delta_lambda_grating_nm": delta_lambda_grating,
 		"delta_lambda_combined_nm": delta_lambda_combined,
 		"delta_lambda_combined_min_nm": delta_lambda_combined_min,
 		"delta_lambda_combined_max_nm": delta_lambda_combined_max,
-		"slit_geometric_blur_mm": slit_geometric_blur_mm,
 		"central_wavelength_nm": mid_wl,
+		"incident_length_m1_mm": incident_lengths["incident_length_m1_mm"],
+		"incident_length_grating_mm": incident_lengths["incident_length_grating_mm"],
+		"incident_length_m2_mm": incident_lengths["incident_length_m2_mm"],
+		"incident_length_detector_mm": incident_lengths["incident_length_detector_mm"],
 		"grating_order_for_resolution": float(order_abs),
 		"grating_illuminated_width_mm": illuminated_width_mm,
 		"illuminated_grooves": illuminated_grooves,
 		"resolving_power_pixel": resolving_power_pixel,
-		"resolving_power_slit": resolving_power_slit,
 		"resolving_power_detector": resolving_power_detector,
 		"resolving_power_grating": resolving_power_grating,
 		"resolving_power_combined": resolving_power_combined,
 		"convolution_sigma_nm": convolution_sigma_nm,
 		"unique_wavelength_hits": float(len(chief_samples)),
 		"wavefront_curvature_radius_mm": wf_radius_mm,
+		"wavefront_circle_center_x_mm": wf_circle_center_x_mm,
+		"wavefront_circle_center_y_mm": wf_circle_center_y_mm,
 		"focus_fit_slope_mm_per_mm": focus_fit_slope,
 		"focus_fit_intercept_mm": focus_fit_intercept,
 		"focus_fit_mean_distance_mm": focus_fit_mean_distance,
 		"detector_forward_toward_m2_mm": detector_forward_toward_m2_mm,
 		"detector_backward_away_m2_mm": detector_backward_away_m2_mm,
 		"detector_rotation_adjust_deg": detector_rotation_adjust_deg,
+		"detector_hist_bin_width_um": DETECTOR_HIST_BIN_WIDTH_UM,
+		"detector_hist_peak_fwhm_median_mm": hist_fwhm_median_mm,
+		"detector_hist_peak_fwhm_median_nm": hist_fwhm_median_nm,
+		"detector_hist_peak_fwhm_max_mm": hist_fwhm_max_mm,
+		"detector_hist_peak_fwhm_max_wavelength_nm": hist_fwhm_max_wl,
+		"wavefront_focal_spot_diameter_median_mm": wf_spot_diam_median_mm,
+		"wavefront_focal_spot_diameter_max_mm": wf_spot_diam_max_mm,
+		"wavefront_focal_spot_diameter_max_wavelength_nm": wf_spot_diam_max_wl,
+		"wavefront_focal_spot_fwhm_median_mm": wf_spot_fwhm_median_mm,
 	}
 
 
-def plot_wavelength_vs_position(filepath: str, detector: LinearDetector) -> List[Tuple[float, float, float]]:
-	rows = strongest_position_per_wavelength(detector)
+def plot_wavelength_vs_position(
+	filepath: str,
+	detector: LinearDetector,
+	rows_override: Optional[Sequence[Tuple[float, float, float]]] = None,
+	rows_are_side_zero: bool = False,
+) -> List[Tuple[float, float, float]]:
+	if rows_override is None:
+		rows = strongest_position_per_wavelength(detector)
+	else:
+		rows = list(rows_override)
 	fig, ax = plt.subplots(figsize=(8.4, 4.5), dpi=160)
 	fig.patch.set_facecolor("#ffffff")
 	ax.set_facecolor("#ffffff")
@@ -2454,13 +3030,31 @@ def plot_wavelength_vs_position(filepath: str, detector: LinearDetector) -> List
 
 	wls = [r[0] for r in rows]
 	pos = [r[1] for r in rows]
-	pos_side_zero = [detector.ruler_value_mm(p) for p in pos]
+	if rows_are_side_zero:
+		pos_side_zero = list(pos)
+	else:
+		pos_side_zero = [detector.ruler_value_mm(p) for p in pos]
 	intens = [r[2] for r in rows]
 	peak = max(intens) if intens else 1.0
 	sizes = [18.0 + 34.0 * (i / peak if peak > EPS else 0.0) for i in intens]
 	colors = [wavelength_to_rgba(wl, alpha=0.92) for wl in wls]
 	ax.plot(wls, pos_side_zero, color="#1d4ed8", linewidth=1.8, alpha=0.75, zorder=2)
 	ax.scatter(wls, pos_side_zero, s=sizes, c=colors, edgecolors="#1f2937", linewidths=0.35, zorder=3)
+
+	if len(wls) == 1:
+		ax.text(
+			0.02,
+			0.96,
+			"Only one wavelength reached the detector in this range.",
+			transform=ax.transAxes,
+			ha="left",
+			va="top",
+			fontsize=8.2,
+			color="#334155",
+			bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#cbd5e1", alpha=0.92),
+		)
+		ax.xaxis.set_major_locator(MultipleLocator(5.0))
+		ax.xaxis.set_minor_locator(MultipleLocator(1.0))
 
 	n = len(wls)
 	x_mean = sum(wls) / n
@@ -2492,11 +3086,32 @@ def plot_wavelength_vs_position(filepath: str, detector: LinearDetector) -> List
 		ax.legend(frameon=False, fontsize=7.5, loc="lower right")
 
 	u_min, u_max = detector.u_bounds()
+	if len(wls) == 1:
+		x_pad = 5.0
+		ax.set_xlim(wls[0] - x_pad, wls[0] + x_pad)
+	else:
+		x_span = max(EPS, max(wls) - min(wls))
+		x_pad = max(1.0, 0.04 * x_span)
+		ax.set_xlim(min(wls) - x_pad, max(wls) + x_pad)
 	ax.set_ylim(detector.ruler_value_mm(u_max) - 0.5, detector.ruler_value_mm(u_min) + 0.5)
 	fig.tight_layout()
 	fig.savefig(filepath, bbox_inches="tight")
 	plt.close(fig)
+	if rows_are_side_zero:
+		return [(wl, p, inten) for wl, p, inten in rows]
 	return [(wl, detector.ruler_value_mm(p), inten) for wl, p, inten in rows]
+
+
+def build_wavelength_position_rows_from_scan(scan_rows: Sequence[Dict[str, float]]) -> List[Tuple[float, float, float]]:
+	rows: List[Tuple[float, float, float]] = []
+	for row in scan_rows:
+		wl = row.get("wavelength_nm", float("nan"))
+		pos = row.get("hist_peak_center_side_zero_mm", float("nan"))
+		inten = row.get("detected_power", 0.0)
+		if wl != wl or pos != pos:
+			continue
+		rows.append((wl, pos, max(0.0, inten)))
+	return rows
 
 
 def generate_sensitivity_scan(
@@ -2733,7 +3348,21 @@ def plot_spectrum_overlap(
 		ax.fill_between(wls, src_norm, corr_norm, color="#fde68a", alpha=0.18, zorder=1)
 	else:
 		ax.fill_between(wls, src_norm, det_norm, color="#93c5fd", alpha=0.22, zorder=1)
-	ax.set_xlim(min(wls), max(wls))
+	if len(wls) == 1:
+		ax.set_xlim(wls[0] - 5.0, wls[0] + 5.0)
+		ax.text(
+			0.02,
+			0.96,
+			"Only one wavelength reached detector bins in this run.",
+			transform=ax.transAxes,
+			ha="left",
+			va="top",
+			fontsize=8.1,
+			color="#334155",
+			bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#cbd5e1", alpha=0.92),
+		)
+	else:
+		ax.set_xlim(min(wls), max(wls))
 	ax.set_ylim(0.0, 1.1)
 	ax.legend(frameon=False, fontsize=8, loc="upper right")
 	fig.tight_layout()
@@ -2793,16 +3422,18 @@ def print_spectrometer_performance_report(stats: Dict[str, float]) -> None:
 		f"Detected brightness on sensor (normalized): {stats['detected_brightness_norm']:.6f} "
 		f"({stats['throughput_percent']:.3f}% throughput)"
 	)
+	print(
+		"Incident lengths (mm): "
+		f"M1={stats['incident_length_m1_mm']:.6f}, "
+		f"Grating={stats['incident_length_grating_mm']:.6f}, "
+		f"M2={stats['incident_length_m2_mm']:.6f}, "
+		f"Detector={stats['incident_length_detector_mm']:.6f}"
+	)
 	print(f"Median linear dispersion: {stats['dispersion_mm_per_nm']:.6f} mm/nm")
 	print(f"Median inverse dispersion: {stats['dispersion_nm_per_mm']:.6f} nm/mm")
-	print(f"Slit model: width={stats['slit_width_um']:.3f} um, height={stats['slit_height_mm']:.3f} mm")
 	print(
 		f"Pixel-limited spectral resolution: delta_lambda ~ {stats['delta_lambda_pixel_nm']:.6f} nm "
-		f"(assuming {stats['resolution_spatial_mm']:.3f} mm spatial resolution)"
-	)
-	print(
-		f"Slit-limited spectral resolution: delta_lambda ~ {stats['delta_lambda_slit_nm']:.6f} nm "
-		f"(geometric slit image blur ~ {stats['slit_geometric_blur_mm']:.6f} mm)"
+		f"(pixel_width / median_linear_dispersion; pixel={stats['resolution_spatial_mm']:.3f} mm)"
 	)
 	print(
 		f"Detector-observed spectral resolution: delta_lambda ~ {stats['delta_lambda_detector_nm']:.6f} nm "
@@ -2822,7 +3453,6 @@ def print_spectrometer_performance_report(stats: Dict[str, float]) -> None:
 	print(
 		f"Resolving power at {stats['central_wavelength_nm']:.3f} nm: "
 		f"R_pixel ~ {stats['resolving_power_pixel']:.3f}, "
-		f"R_slit ~ {stats['resolving_power_slit']:.3f}, "
 		f"R_detector ~ {stats['resolving_power_detector']:.3f}, "
 		f"R_grating ~ {stats['resolving_power_grating']:.3f}, "
 		f"R_combined ~ {stats['resolving_power_combined']:.3f}"
@@ -2831,7 +3461,11 @@ def print_spectrometer_performance_report(stats: Dict[str, float]) -> None:
 		f"Post-processing convolution sigma (instrument-response estimate): {stats['convolution_sigma_nm']:.6f} nm"
 	)
 	print(
-		f"Estimated wavefront curvature radius at probe: {stats['wavefront_curvature_radius_mm']:.6f} mm"
+		f"Focal-plane circle-fit radius: {stats['wavefront_curvature_radius_mm']:.6f} mm"
+	)
+	print(
+		f"Circle-fit center: x={stats['wavefront_circle_center_x_mm']:.6f} mm, "
+		f"y={stats['wavefront_circle_center_y_mm']:.6f} mm"
 	)
 	print(
 		f"Focus-line fit: slope={stats['focus_fit_slope_mm_per_mm']:.6f} mm/mm, "
@@ -2841,6 +3475,24 @@ def print_spectrometer_performance_report(stats: Dict[str, float]) -> None:
 		f"Detector adjustment estimate: forward (toward M2) ~ {stats['detector_forward_toward_m2_mm']:.6f} mm, "
 		f"backward (away) ~ {stats['detector_backward_away_m2_mm']:.6f} mm, "
 		f"rotation delta ~ {stats['detector_rotation_adjust_deg']:.6f} deg"
+	)
+	print(
+		f"Detector histogram peak width (bin={stats['detector_hist_bin_width_um']:.3f} um): "
+		f"median FWHM={stats['detector_hist_peak_fwhm_median_mm'] * 1e3:.3f} um "
+		f"(~{stats['detector_hist_peak_fwhm_median_nm']:.6f} nm)"
+	)
+	print(
+		f"Largest histogram peak FWHM={stats['detector_hist_peak_fwhm_max_mm'] * 1e3:.3f} um "
+		f"at {stats['detector_hist_peak_fwhm_max_wavelength_nm']:.2f} nm"
+	)
+	print(
+		f"Wavefront focal-spot diameter (probe->focus, detector-independent): "
+		f"median={stats['wavefront_focal_spot_diameter_median_mm'] * 1e3:.3f} um, "
+		f"max={stats['wavefront_focal_spot_diameter_max_mm'] * 1e3:.3f} um "
+		f"at {stats['wavefront_focal_spot_diameter_max_wavelength_nm']:.2f} nm"
+	)
+	print(
+		f"Wavefront focal-spot FWHM median: {stats['wavefront_focal_spot_fwhm_median_mm'] * 1e3:.3f} um"
 	)
 	print(f"Unique wavelength hits used in estimate: {int(stats['unique_wavelength_hits'])}")
 	print()
@@ -2879,7 +3531,6 @@ def plot_wavefront_geometry(filepath: str, scan_rows: Sequence[Dict[str, float]]
 	samples.sort(key=lambda s: s[0])
 	xs = [s[0] for s in samples]
 	ys = [s[1] for s in samples]
-	wls = [s[2] for s in samples]
 	n = len(xs)
 	x_mean = sum(xs) / n
 	y_mean = sum(ys) / n
@@ -2899,13 +3550,21 @@ def plot_wavefront_geometry(filepath: str, scan_rows: Sequence[Dict[str, float]]
 	backward_away_m2_mm = max(0.0, -y_mean)
 	rotation_adjust_deg = -degrees(atan2(slope, 1.0))
 
-	colors = [wavelength_to_rgba(wl, alpha=0.92) for wl in wls]
-	ax.scatter(xs, ys, s=24, c=colors, edgecolors="#1f2937", linewidths=0.25, zorder=3)
+	abs_offset_mm = [abs(y) for y in ys]
+	point_scatter = ax.scatter(
+		xs,
+		ys,
+		s=24,
+		c=abs_offset_mm,
+		cmap="magma",
+		edgecolors="#1f2937",
+		linewidths=0.25,
+		zorder=3,
+	)
 	ax.plot(xs, ys, color="#1d4ed8", linewidth=1.0, alpha=0.35, zorder=2)
 	ax.plot(xs, fit, color="#b45309", linewidth=1.8, linestyle="--", zorder=4, label="Best-fit focus distance")
-	pts = ax.scatter(xs, ys, s=0, c=deviation_pct, cmap="viridis")
-	cbar = fig.colorbar(pts, ax=ax, pad=0.01)
-	cbar.set_label("Deviation from fit (%)", fontsize=8.5)
+	cbar = fig.colorbar(point_scatter, ax=ax, pad=0.01)
+	cbar.set_label("Absolute focal-plane offset from detector (mm)", fontsize=8.5)
 	ax.text(
 		0.02,
 		0.96,
@@ -2929,44 +3588,148 @@ def plot_wavefront_geometry(filepath: str, scan_rows: Sequence[Dict[str, float]]
 	plt.close(fig)
 
 
+def plot_wavefront_focal_spot_vs_wavelength(filepath: str, scan_rows: Sequence[Dict[str, float]]) -> None:
+	fig, ax = plt.subplots(figsize=(8.4, 4.5), dpi=160)
+	fig.patch.set_facecolor("#ffffff")
+	ax.set_facecolor("#ffffff")
+	ax.set_title("Wavefront Focal Spot Width vs Wavelength", fontsize=12, color="#111827")
+	ax.set_xlabel("Wavelength (nm)", fontsize=10, color="#374151")
+	ax.set_ylabel("Spot width (um)", fontsize=10, color="#374151")
+	ax.xaxis.set_major_locator(MultipleLocator(50.0))
+	ax.xaxis.set_minor_locator(MultipleLocator(10.0))
+	ax.grid(which="major", color="#cbd5e1", linewidth=0.8)
+	ax.grid(which="minor", color="#e2e8f0", linewidth=0.45)
+
+	rows = [
+		(
+			r.get("wavelength_nm", float("nan")),
+			r.get("wavefront_focal_spot_diameter_mm", float("nan")),
+			r.get("wavefront_focal_spot_fwhm_mm", float("nan")),
+		)
+		for r in scan_rows
+		if not (r.get("wavelength_nm", float("nan")) != r.get("wavelength_nm", float("nan")))
+		and not (r.get("wavefront_focal_spot_diameter_mm", float("nan")) != r.get("wavefront_focal_spot_diameter_mm", float("nan")))
+	]
+	if not rows:
+		ax.text(0.5, 0.5, "No wavefront focal spot data", ha="center", va="center", transform=ax.transAxes)
+		fig.tight_layout()
+		fig.savefig(filepath, bbox_inches="tight")
+		plt.close(fig)
+		return
+
+	rows.sort(key=lambda t: t[0])
+	wls = [r[0] for r in rows]
+	diameter_um = [1e3 * r[1] for r in rows]
+	fwhm_rows = [(wl, fwhm) for wl, _, fwhm in rows if not (fwhm != fwhm)]
+
+	ax.plot(wls, diameter_um, color="#1d4ed8", linewidth=1.8, alpha=0.88, zorder=2, label="Diameter")
+	ax.scatter(wls, diameter_um, s=17, color="#60a5fa", edgecolors="#1f2937", linewidths=0.25, zorder=3)
+
+	if fwhm_rows:
+		fwhm_wls = [x[0] for x in fwhm_rows]
+		fwhm_um = [1e3 * x[1] for x in fwhm_rows]
+		ax.plot(fwhm_wls, fwhm_um, color="#b45309", linewidth=1.6, alpha=0.90, linestyle="--", zorder=4, label="FWHM")
+		ax.scatter(fwhm_wls, fwhm_um, s=15, color="#fdba74", edgecolors="#7c2d12", linewidths=0.25, zorder=5)
+
+	x_span = max(EPS, max(wls) - min(wls))
+	x_pad = max(1.0, 0.03 * x_span)
+	ax.set_xlim(min(wls) - x_pad, max(wls) + x_pad)
+
+	all_y = diameter_um + ([1e3 * x[1] for x in fwhm_rows] if fwhm_rows else [])
+	y_max = max(all_y) if all_y else 1.0
+	detector_ref_um = max(0.0, DETECTOR_PIXEL_WIDTH_UM)
+	if detector_ref_um > EPS:
+		ax.axhline(
+			detector_ref_um,
+			color="#7c3aed",
+			linewidth=1.2,
+			linestyle=":",
+			zorder=1,
+			label=f"Detector width ({detector_ref_um:.1f} um)",
+		)
+		y_max = max(y_max, detector_ref_um)
+	ax.set_ylim(0.0, y_max * 1.12 if y_max > 0.0 else 1.0)
+
+	ax.text(
+		0.02,
+		0.96,
+		f"Samples: {len(rows)} wavelengths\n"
+		f"Median diameter: {median(diameter_um):.3f} um\n"
+		f"Max diameter: {max(diameter_um):.3f} um\n"
+		f"Detector width reference: {detector_ref_um:.3f} um",
+		transform=ax.transAxes,
+		ha="left",
+		va="top",
+		fontsize=8.0,
+		color="#334155",
+		bbox=dict(boxstyle="round,pad=0.22", fc="white", ec="#cbd5e1", alpha=0.92),
+	)
+	ax.legend(frameon=False, fontsize=8, loc="upper right")
+	fig.tight_layout()
+	fig.savefig(filepath, bbox_inches="tight")
+	plt.close(fig)
+
+
 def write_results_report(
 	filepath: str,
 	stats: Dict[str, float],
 	wavelength_position_rows: Sequence[Tuple[float, float, float]],
 	sensitivity_rows: Sequence[Dict[str, float]],
+	wavefront_spot_rows: Sequence[Dict[str, float]],
 ) -> None:
 	lines: List[str] = []
+	exposed_min_mm = float("nan")
+	exposed_max_mm = float("nan")
+	exposed_span_mm = float("nan")
+	if wavelength_position_rows:
+		positions = [p for _, p, _ in wavelength_position_rows]
+		exposed_min_mm = min(positions)
+		exposed_max_mm = max(positions)
+		exposed_span_mm = exposed_max_mm - exposed_min_mm
 	lines.append("Spectrometer Results")
 	lines.append("=" * 72)
 	lines.append(f"Throughput percent: {stats['throughput_percent']:.6f}")
+	lines.append(f"Incident length on M1 (mm): {stats['incident_length_m1_mm']:.9f}")
+	lines.append(f"Incident length on grating (mm): {stats['incident_length_grating_mm']:.9f}")
+	lines.append(f"Incident length on M2 (mm): {stats['incident_length_m2_mm']:.9f}")
+	lines.append(f"Incident length on detector (mm): {stats['incident_length_detector_mm']:.9f}")
 	lines.append(f"Median dispersion (mm/nm): {stats['dispersion_mm_per_nm']:.9f}")
 	lines.append(f"Median inverse dispersion (nm/mm): {stats['dispersion_nm_per_mm']:.9f}")
 	lines.append(f"Central wavelength (nm): {stats['central_wavelength_nm']:.6f}")
-	lines.append(f"Slit width (um): {stats['slit_width_um']:.6f}")
-	lines.append(f"Slit height (mm): {stats['slit_height_mm']:.6f}")
 	lines.append(f"Pixel-limited delta_lambda (nm): {stats['delta_lambda_pixel_nm']:.9f}")
-	lines.append(f"Geometric slit-limited delta_lambda (nm): {stats['delta_lambda_slit_nm']:.9f}")
 	lines.append(f"Detector-observed delta_lambda (nm): {stats['delta_lambda_detector_nm']:.9f}")
 	lines.append(f"Grating-limited delta_lambda (nm): {stats['delta_lambda_grating_nm']:.9f}")
 	lines.append(f"Combined delta_lambda (nm): {stats['delta_lambda_combined_nm']:.9f}")
 	lines.append(f"Combined delta_lambda min (nm): {stats['delta_lambda_combined_min_nm']:.9f}")
 	lines.append(f"Combined delta_lambda max (nm): {stats['delta_lambda_combined_max_nm']:.9f}")
-	lines.append(f"Slit geometric blur (mm): {stats['slit_geometric_blur_mm']:.9f}")
 	lines.append(f"Grating order for resolution: {stats['grating_order_for_resolution']:.0f}")
 	lines.append(f"Grating illuminated width (mm): {stats['grating_illuminated_width_mm']:.9f}")
 	lines.append(f"Illuminated grooves N: {stats['illuminated_grooves']:.3f}")
 	lines.append(f"R_pixel: {stats['resolving_power_pixel']:.6f}")
-	lines.append(f"R_slit: {stats['resolving_power_slit']:.6f}")
 	lines.append(f"R_detector: {stats['resolving_power_detector']:.6f}")
 	lines.append(f"R_grating: {stats['resolving_power_grating']:.6f}")
 	lines.append(f"R_combined: {stats['resolving_power_combined']:.6f}")
 	lines.append(f"Convolution sigma (nm): {stats['convolution_sigma_nm']:.9f}")
-	lines.append(f"Wavefront curvature radius at probe (mm): {stats['wavefront_curvature_radius_mm']:.9f}")
+	lines.append(f"Focal-plane circle-fit radius (mm): {stats['wavefront_curvature_radius_mm']:.9f}")
+	lines.append(f"Focal-plane circle-fit center x (mm): {stats['wavefront_circle_center_x_mm']:.9f}")
+	lines.append(f"Focal-plane circle-fit center y (mm): {stats['wavefront_circle_center_y_mm']:.9f}")
 	lines.append(f"Focus fit slope (mm/mm): {stats['focus_fit_slope_mm_per_mm']:.9f}")
 	lines.append(f"Focus fit intercept (mm): {stats['focus_fit_intercept_mm']:.9f}")
 	lines.append(f"Detector forward toward M2 (mm): {stats['detector_forward_toward_m2_mm']:.9f}")
 	lines.append(f"Detector backward away from M2 (mm): {stats['detector_backward_away_m2_mm']:.9f}")
 	lines.append(f"Detector rotation adjustment (deg): {stats['detector_rotation_adjust_deg']:.9f}")
+	lines.append(f"Detector histogram bin width (um): {stats['detector_hist_bin_width_um']:.9f}")
+	lines.append(f"Detector histogram median peak FWHM (mm): {stats['detector_hist_peak_fwhm_median_mm']:.9f}")
+	lines.append(f"Detector histogram median peak FWHM (nm): {stats['detector_hist_peak_fwhm_median_nm']:.9f}")
+	lines.append(f"Detector histogram max peak FWHM (mm): {stats['detector_hist_peak_fwhm_max_mm']:.9f}")
+	lines.append(f"Detector histogram max peak FWHM wavelength (nm): {stats['detector_hist_peak_fwhm_max_wavelength_nm']:.9f}")
+	lines.append(f"Wavefront focal-spot diameter median (mm): {stats['wavefront_focal_spot_diameter_median_mm']:.9f}")
+	lines.append(f"Wavefront focal-spot diameter max (mm): {stats['wavefront_focal_spot_diameter_max_mm']:.9f}")
+	lines.append(f"Wavefront focal-spot diameter max wavelength (nm): {stats['wavefront_focal_spot_diameter_max_wavelength_nm']:.9f}")
+	lines.append(f"Wavefront focal-spot FWHM median (mm): {stats['wavefront_focal_spot_fwhm_median_mm']:.9f}")
+	lines.append(f"Detector exposed min position (mm, side-zero): {exposed_min_mm:.9f}")
+	lines.append(f"Detector exposed max position (mm, side-zero): {exposed_max_mm:.9f}")
+	lines.append(f"Detector exposed span (mm, side-zero): {exposed_span_mm:.9f}")
 
 	lines.append("")
 	lines.append("Wavelength_vs_DetectorPosition")
@@ -2988,7 +3751,8 @@ def write_results_report(
 	lines.append("WavefrontProbe")
 	lines.append(
 		"wavelength_nm,wavefront_u_mm,wavefront_probe_side_zero_mm,wavefront_focus_distance_mm,wavefront_focus_plane_offset_mm,"
-		"wavefront_theta_deg,chief_u_mm,chief_theta_deg"
+		"wavefront_theta_deg,chief_u_mm,chief_theta_deg,spot_sigma_mm,spot_fwhm_mm,hist_peak_center_side_zero_mm,hist_peak_fwhm_mm,"
+		"wavefront_focal_spot_diameter_mm,wavefront_focal_spot_fwhm_mm"
 	)
 	for row in sensitivity_rows:
 		wf_u = row.get("wavefront_u_mm", float("nan"))
@@ -2998,9 +3762,26 @@ def write_results_report(
 		wf_theta = row.get("wavefront_theta_deg", float("nan"))
 		chief_u = row.get("chief_u_mm", float("nan"))
 		chief_theta = row.get("chief_theta_deg", float("nan"))
+		spot_sigma = row.get("spot_sigma_mm", float("nan"))
+		spot_fwhm = row.get("spot_fwhm_mm", float("nan"))
+		hist_peak_center = row.get("hist_peak_center_side_zero_mm", float("nan"))
+		hist_peak_fwhm = row.get("hist_peak_fwhm_mm", float("nan"))
+		wf_spot_diam = row.get("wavefront_focal_spot_diameter_mm", float("nan"))
+		wf_spot_fwhm = row.get("wavefront_focal_spot_fwhm_mm", float("nan"))
 		lines.append(
 			f"{row['wavelength_nm']:.6f},{wf_u:.9f},{wf_side:.9f},{wf_focus:.9f},{wf_focus_off:.9f},"
-			f"{wf_theta:.9f},{chief_u:.9f},{chief_theta:.9f}"
+			f"{wf_theta:.9f},{chief_u:.9f},{chief_theta:.9f},{spot_sigma:.9f},{spot_fwhm:.9f},{hist_peak_center:.9f},{hist_peak_fwhm:.9f},"
+			f"{wf_spot_diam:.9f},{wf_spot_fwhm:.9f}"
+		)
+
+	lines.append("")
+	lines.append("WavefrontFocalSpotWidths")
+	lines.append("wavelength_nm,focal_spot_diameter_mm,focal_spot_fwhm_mm")
+	for row in wavefront_spot_rows:
+		lines.append(
+			f"{row.get('wavelength_nm', float('nan')):.6f},"
+			f"{row.get('wavefront_focal_spot_diameter_mm', float('nan')):.9f},"
+			f"{row.get('wavefront_focal_spot_fwhm_mm', float('nan')):.9f}"
 		)
 
 	with open(filepath, "w", encoding="utf-8") as f:
@@ -3163,6 +3944,8 @@ def main() -> None:
 				ray_count=SOURCE_RAY_COUNT,
 				angular_count=SOURCE_ANGULAR_SAMPLES_PER_WAVELENGTH,
 				spectrum_csv=active_source_csv,
+				min_wavelength_nm=SENSITIVITY_WL_MIN_NM,
+				max_wavelength_nm=SENSITIVITY_WL_MAX_NM,
 				power=SOURCE_POWER,
 			)
 		]
@@ -3173,7 +3956,6 @@ def main() -> None:
 	performance = summarize_configuration_stats(
 		[],
 		spatial_resolution_mm=RESOLUTION_SPATIAL_MM,
-		slit_width_um=SLIT_WIDTH_UM,
 	)
 
 	out_png = str(RAYTRACE_OUTPUT_PNG)
@@ -3200,6 +3982,8 @@ def main() -> None:
 	wavelength_vs_position_png = str(config_stats_dir / WAVELENGTH_VS_POSITION_OUTPUT_FILENAME)
 	sensitivity_plot_png = str(config_stats_dir / SENSITIVITY_OUTPUT_FILENAME)
 	wavefront_plot_png = str(config_stats_dir / WAVEFRONT_GEOMETRY_OUTPUT_FILENAME)
+	wavefront_focal_spot_plot_png = str(config_stats_dir / WAVEFRONT_FOCAL_SPOT_OUTPUT_FILENAME)
+	detector_histogram_png = str(config_stats_dir / DETECTOR_HISTOGRAM_OUTPUT_FILENAME)
 	results_report_txt = str(config_stats_dir / RESULTS_REPORT_FILENAME)
 	if GENERATE_RAYTRACE_IMAGES:
 		# Use a synthetic uniform 200-1000 nm source for visualization images.
@@ -3259,6 +4043,7 @@ def main() -> None:
 	)
 	wavelength_position_rows: List[Tuple[float, float, float]] = []
 	sensitivity_rows: List[Dict[str, float]] = []
+	wavefront_spot_rows: List[Dict[str, float]] = []
 	if SPECTRAL_TEST_ENABLED:
 		overlap_calibration_csv: Optional[str] = None
 		if USE_PREVIOUS_SPECTRAL_TESTING:
@@ -3270,8 +4055,7 @@ def main() -> None:
 					"overlap correction disabled."
 				)
 		plot_source_spectrum(source_plot_png, active_source_csv)
-		plot_detector_output(detector_plot_png, detectors[0])
-		wavelength_position_rows = plot_wavelength_vs_position(wavelength_vs_position_png, detectors[0])
+		plot_detector_intensity_vs_position(detector_plot_png, detectors[0])
 		plot_spectrum_overlap(
 			overlap_plot_png,
 			detectors[0],
@@ -3295,13 +4079,44 @@ def main() -> None:
 		performance = summarize_configuration_stats(
 			sensitivity_rows,
 			spatial_resolution_mm=RESOLUTION_SPATIAL_MM,
-			slit_width_um=SLIT_WIDTH_UM,
 		)
 		print_spectrometer_performance_report(performance)
 		plot_sensitivity(sensitivity_plot_png, sensitivity_rows, sigma_nm=0.0)
 		plot_wavefront_geometry(wavefront_plot_png, sensitivity_rows)
+		plot_wavefront_focal_spot_vs_wavelength(wavefront_focal_spot_plot_png, sensitivity_rows)
+		plot_detector_output(detector_histogram_png, detectors[0], bin_width_um=DETECTOR_HIST_BIN_WIDTH_UM)
+		wavefront_spot_rows = [
+			{
+				"wavelength_nm": r.get("wavelength_nm", float("nan")),
+				"wavefront_focal_spot_diameter_mm": r.get("wavefront_focal_spot_diameter_mm", float("nan")),
+				"wavefront_focal_spot_fwhm_mm": r.get("wavefront_focal_spot_fwhm_mm", float("nan")),
+			}
+			for r in sensitivity_rows
+			if not (r.get("wavefront_focal_spot_diameter_mm", float("nan")) != r.get("wavefront_focal_spot_diameter_mm", float("nan")))
+		]
 	else:
 		print("Configuration stats disabled: skipped sensitivity and resolving-power calculations.")
+
+	if CONFIGURATION_STATS_ENABLED and sensitivity_rows:
+		scan_position_rows = build_wavelength_position_rows_from_scan(sensitivity_rows)
+		wavelength_position_rows = plot_wavelength_vs_position(
+			wavelength_vs_position_png,
+			detectors[0],
+			rows_override=scan_position_rows,
+			rows_are_side_zero=True,
+		)
+	elif SPECTRAL_TEST_ENABLED:
+		wavelength_position_rows = plot_wavelength_vs_position(wavelength_vs_position_png, detectors[0])
+
+	if wavelength_position_rows:
+		positions = [p for _, p, _ in wavelength_position_rows]
+		exposed_min_mm = min(positions)
+		exposed_max_mm = max(positions)
+		exposed_span_mm = exposed_max_mm - exposed_min_mm
+		print(
+			"Detector exposed span (from wavelength-position points, side-zero): "
+			f"min={exposed_min_mm:.6f} mm, max={exposed_max_mm:.6f} mm, span={exposed_span_mm:.6f} mm"
+		)
 
 	if SPECTRAL_TEST_ENABLED or CONFIGURATION_STATS_ENABLED:
 		write_results_report(
@@ -3309,6 +4124,7 @@ def main() -> None:
 			performance,
 			wavelength_position_rows,
 			sensitivity_rows,
+			wavefront_spot_rows,
 		)
 	if GENERATE_RAYTRACE_IMAGES:
 		print(f"Saved visualization to {out_png}")
@@ -3317,7 +4133,9 @@ def main() -> None:
 	if SPECTRAL_TEST_ENABLED:
 		print(f"Saved source spectrum plot to {source_plot_png}")
 		print(f"Saved detector plot to {detector_plot_png}")
+	if SPECTRAL_TEST_ENABLED or CONFIGURATION_STATS_ENABLED:
 		print(f"Saved wavelength-vs-position plot to {wavelength_vs_position_png}")
+	if SPECTRAL_TEST_ENABLED:
 		print(f"Saved spectrum overlap plot to {overlap_plot_png}")
 		if GENERATE_CALIBRATION:
 			print(f"Saved detector calibration plot to {calibration_plot_png}")
@@ -3325,6 +4143,8 @@ def main() -> None:
 	if CONFIGURATION_STATS_ENABLED:
 		print(f"Saved sensitivity plot to {sensitivity_plot_png}")
 		print(f"Saved wavefront geometry plot to {wavefront_plot_png}")
+		print(f"Saved wavefront focal spot plot to {wavefront_focal_spot_plot_png}")
+		print(f"Saved detector histogram plot to {detector_histogram_png}")
 	if SPECTRAL_TEST_ENABLED and USE_PREVIOUS_SPECTRAL_TESTING:
 		print(
 			"Spectral testing mode: detector output is traced from current geometry; "
